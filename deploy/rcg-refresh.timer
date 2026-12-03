@@ -1,0 +1,11 @@
+[Unit]
+Description=Check GitHub for RCG website and app updates every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+Unit=rcg-refresh.service
+
+[Install]
+WantedBy=timers.target

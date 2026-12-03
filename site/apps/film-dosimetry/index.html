@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2437">
+  <meta name="description" content="Private, browser-local analysis of 48-bit radiochromic film scans: ROIs, calibration, paired output factors, and optical profiles.">
+  <title>Film Dosimetry Lab — Offline</title>
+  <style>
+:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#183144;background:#f3f7f8;font-size:16px;font-synthesis:none}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,.upload-zone:focus-visible{outline:3px solid #35b6b4;outline-offset:2px}h1,h2,h3,p{margin:0}h3{font-size:1.12rem;letter-spacing:-.02em}p{line-height:1.52}.app-header{min-height:78px;background:#0b2437;color:#fff;display:flex;align-items:center;gap:16px;padding:14px max(24px,calc((100vw - 1600px)/2));box-shadow:0 2px 16px #1735481a}.brand-mark{height:43px;width:43px;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #83e5dd66;border-radius:11px;background:#124556}.brand-mark span{display:block;width:5px;background:#54d0c5;border-radius:4px}.brand-mark span:nth-child(1){height:13px}.brand-mark span:nth-child(2){height:26px}.brand-mark span:nth-child(3){height:18px}.brand-copy h1{font-size:1.22rem;letter-spacing:-.025em}.brand-copy p{color:#afc8d2;font-size:.86rem;margin-top:2px}.header-pill{margin-left:auto;color:#a9e8df;background:#153c4d;border:1px solid #35707b;border-radius:30px;padding:9px 14px;font-size:.87rem;white-space:nowrap}.header-pill span{color:#65dab5;font-size:.68rem;margin-left:6px}main{max-width:1640px;margin:auto;padding:28px 28px 48px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}.eyebrow{font-size:.73rem;letter-spacing:.16em;font-weight:800;color:#1a7c81;margin-bottom:5px}.intro h2{font-size:1.72rem;letter-spacing:-.04em;color:#102c3e}.intro p{max-width:820px;color:#5b6f7d;margin-top:7px}.workflow{font-size:.84rem;color:#6b8290;background:#e8f1f3;border:1px solid #dae8eb;padding:11px 14px;border-radius:12px;white-space:nowrap}.workflow strong{color:#344f5e;margin:0 9px 0 4px}.workflow i{display:inline-block;width:10px;border-top:1px solid #9cbdc7;vertical-align:middle;margin:0 6px}.workspace-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}.sidebar,.viewer-column{display:grid;gap:20px;min-width:0}.panel{background:white;border:1px solid #dae5e9;border-radius:15px;box-shadow:0 5px 22px #2646590a;overflow:hidden}.sidebar .panel{padding:20px}.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.badge{font-size:.79rem;color:#136b70;background:#e4f5f3;padding:5px 8px;border-radius:7px;font-weight:700}.upload-zone{border:1.5px dashed #93c8c9;background:#f1faf9;min-height:130px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;border-radius:12px;text-align:center;cursor:pointer;color:#175b64}.upload-zone:hover{background:#e8f7f5;border-color:#43aeb0}.upload-zone strong{font-size:.95rem}.upload-zone span:last-child{color:#69868d;font-size:.79rem}.upload-icon{font-size:2.1rem;line-height:1;color:#3ba5a6}.scan-list{margin-top:13px;max-height:240px;overflow:auto;display:grid;gap:6px}.scan-button{display:flex;text-align:left;align-items:center;width:100%;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:#f6f9fa;color:#284456;gap:8px}.scan-button.active{border-color:#74c4c2;background:#e9f8f6}.scan-button:hover{background:#eff6f6}.scan-button span:first-child{color:#288e91}.scan-name{font-size:.83rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:205px}.microcopy{font-size:.81rem;color:#6e8491;line-height:1.45}.sidebar .microcopy{margin-top:12px}.text-button{border:0;background:transparent;color:#137b81;font-size:.86rem;font-weight:700;padding:8px 0}.text-button:hover{text-decoration:underline}.text-button.danger{color:#a54e50}.help{color:#687d88;font-size:.88rem;margin-bottom:16px}.roi-panel label,.pair-controls label,.compact-label{display:block;font-size:.82rem;color:#4b6573;font-weight:700;margin-top:12px}.roi-panel label small,.pair-controls label small{font-weight:500}.roi-panel input,.roi-panel select,.compact-label input,.compact-label select,.pair-controls input,.pair-controls select{width:100%;background:#fbfdfd;color:#153a4a;border:1px solid #cfdee3;border-radius:8px;min-height:40px;padding:9px 10px;margin-top:6px}.roi-panel select,.compact-label select,.pair-controls select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#506e7d 50%),linear-gradient(135deg,#506e7d 50%,transparent 50%);background-position:calc(100% - 17px) 17px,calc(100% - 12px) 17px;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}.split-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.viewer-panel{padding:0}.viewer-head{padding:20px 22px 14px;margin:0}.viewer-head h3{max-width:680px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.coordinates{font-size:.78rem;color:#597684;background:#eff5f6;border-radius:7px;padding:7px 9px;white-space:nowrap}.viewer{height:min(54vw,610px);min-height:380px;background:#dce8eb;display:flex;justify-content:center;align-items:center;overflow:auto;position:relative}.viewer canvas{max-width:100%;max-height:100%;object-fit:contain;cursor:crosshair;box-shadow:0 1px 9px #23445928}.viewer-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;color:#477382}.viewer-empty strong{color:#255365}.viewer-empty span{font-size:.85rem}.empty-glyph{width:65px;height:65px;border:2px solid #a6c2ca;border-radius:13px;display:grid;place-items:center;font-size:2.4rem;color:#76a1aa;margin-bottom:4px}.viewer-footer{padding:11px 20px;display:flex;justify-content:space-between;gap:15px;color:#728894;font-size:.78rem}.results-panel{min-height:400px}.tab-bar{display:flex;border-bottom:1px solid #dce7eb;padding:0 16px;gap:4px}.tab{border:0;background:transparent;border-bottom:3px solid transparent;padding:15px 14px 12px;color:#69808d;font-weight:700;font-size:.9rem}.tab.active{color:#076e77;border-bottom-color:#15969a}.tab:hover{color:#096c74}.tab-content{display:none;padding:22px}.tab-content.active{display:block}.section-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.section-top h3{font-size:1.12rem}.section-top p{font-size:.86rem;color:#6a7f8c;margin-top:5px}.compact-label{margin:0;min-width:160px}.compact-label input,.compact-label select{min-width:160px}.metric-row{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:9px;margin:18px 0}.metric{border:1px solid #dfebee;border-radius:10px;background:#f6fafb;padding:13px 14px;min-height:76px}.metric span{display:block;color:#6f8793;font-size:.78rem;margin-bottom:7px}.metric strong{font-size:1.08rem;color:#163b4c;word-break:break-word}.chart-wrap{width:100%;height:270px;border:1px solid #e1ebef;border-radius:10px;background:#fff;overflow:hidden}.chart-wrap canvas{width:100%;height:100%;display:block}.results-panel .microcopy{margin-top:11px}.pair-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;margin:13px 0 20px}.pair-controls label{margin-top:6px}.pair-result{background:#f0f8f8;border:1px solid #cde5e7;border-radius:12px;padding:20px;min-height:130px}.pair-result h4{margin:0 0 8px;font-size:1.03rem}.pair-result strong{font-size:1.8rem;color:#075f69;letter-spacing:-.04em}.pair-result p{color:#41616f;font-size:.91rem;margin-top:8px}.pair-result .signal-values{font-variant-numeric:tabular-nums;color:#6e8390}.pair-result .caution{color:#94652d}.empty-result{display:flex;align-items:center;color:#6b8792}.measurements-panel{margin-top:20px;padding:20px 22px}.actions{display:flex;align-items:center;gap:20px}.secondary-button{border:1px solid #bedbdc;background:#f1faf9;color:#16666b;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.84rem}.secondary-button:hover{background:#e3f4f3}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:960px}th{text-align:left;font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:#69818d;border-bottom:1px solid #dce8ed;padding:11px 9px}td{padding:10px 9px;border-bottom:1px solid #edf2f4;color:#304e5d;font-variant-numeric:tabular-nums}td .secondary{display:block;font-size:.77rem;color:#8799a1;margin-top:3px}tr.selected td{background:#f0faf9}.delete-row{border:0;background:transparent;color:#9f5254;font-size:.8rem;font-weight:700}.empty-table{text-align:center;color:#7c9099;padding:24px}.role-tag{border-radius:5px;padding:4px 6px;font-size:.76rem;font-weight:700}.role-calibration{background:#e7f1ff;color:#246099}.role-reference{background:#e1f5f1;color:#176e69}.role-field{background:#fff1da;color:#996127}.role-blank{background:#edf1f3;color:#566e79}.toast{position:fixed;right:24px;bottom:22px;background:#16394a;color:white;padding:13px 17px;border-radius:10px;box-shadow:0 8px 28px #0b243746;z-index:20;max-width:410px}.toast.error{background:#863e42}footer{padding:20px;text-align:center;color:#8aa0a9;font-size:.79rem}@media(max-width:1070px){.workflow{display:none}.workspace-grid{grid-template-columns:255px minmax(0,1fr)}.pair-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-row{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:1/-1}}@media(max-width:760px){main{padding:18px 12px 34px}.app-header{padding:12px 16px}.brand-copy p{display:none}.header-pill{font-size:0;padding:8px}.header-pill span{font-size:.65rem;margin:0}.intro h2{font-size:1.38rem}.intro p{font-size:.89rem}.workspace-grid{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr}.viewer{height:60vh;min-height:330px}.viewer-footer{flex-direction:column;gap:4px}.section-top{flex-direction:column}.pair-controls{grid-template-columns:1fr 1fr}.tab{font-size:.82rem;padding:14px 8px}.metric-row{grid-template-columns:1fr}.metric:first-child{grid-column:auto}}@media(max-width:560px){.sidebar{grid-template-columns:1fr}.split-inputs,.pair-controls{grid-template-columns:1fr 1fr}.viewer-head{display:block}.coordinates{display:inline-block;margin-top:10px}.results-panel .tab-content{padding:16px}.chart-wrap{height:235px}.actions{gap:9px}.measurements-panel{padding:16px}.header-pill{display:none}}
+:root{color-scheme:light}
+.compact-upload{min-height:96px}
+.compact-upload .upload-icon{font-size:1.6rem}
+.cal-actions{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px}
+.badge.missing{color:#7e5960;background:#f8eff0}
+.role-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.role-button{border:1px solid #cbdfe0;border-radius:9px;background:#f5fafb;color:#315464;font-weight:700;padding:11px 8px;font-size:.88rem;line-height:1.25}
+.role-button.active{border-color:#118f88;background:#e0f5f1;color:#075e5b;box-shadow:inset 0 0 0 1px #118f88}
+.advanced-settings{border-top:1px solid #e2ecee;margin-top:16px;padding-top:13px}
+.advanced-settings summary{cursor:pointer;color:#176e76;font-size:.88rem;font-weight:700}
+.advanced-settings summary:focus-visible,.role-button:focus-visible{outline:3px solid #35b6b4;outline-offset:2px}
+.pair-selection{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}
+.pair-advanced{margin:14px 0 18px}
+.pair-advanced .pair-controls{margin-bottom:4px}
+.pair-result{margin-top:16px}
+.roi-panel label,.pair-controls label,.compact-label,.microcopy{font-size:.875rem}
+@media(max-width:760px){.sidebar{grid-template-columns:1fr}.pair-selection{grid-template-columns:1fr}}
+.calibration-upload-panel .advanced-settings label:not(.upload-zone){display:block;font-size:.875rem;font-weight:700;color:#4b6573;margin:14px 0}
+.calibration-upload-panel .advanced-settings input[type=text]{width:100%;min-height:40px;border:1px solid #cfdee3;border-radius:8px;padding:9px 10px;margin-top:6px}
+.calibration-upload-panel .advanced-settings .secondary-button{margin-top:14px;width:100%;line-height:1.35}
+.paired-upload{margin-top:12px;min-height:75px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.pair-curve{border-top:1px solid #e0eaed;margin-top:22px;padding-top:20px}
+.curve-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:13px}
+.curve-heading strong{color:#a74a48;font-size:.98rem;font-variant-numeric:tabular-nums}
+.pair-chart{height:310px}
+.pair-curve .microcopy{margin-top:10px}
+@media(max-width:560px){.curve-heading{display:block}.curve-heading strong{display:block;margin-top:5px}.pair-chart{height:270px}}
+.split-inputs.single-input{grid-template-columns:1fr}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin-bottom:20px}
+.setup-grid>.panel,.scan-side{padding:20px}
+.setup-grid .upload-zone{min-height:75px}
+.viewer-panel{margin-bottom:20px}
+.scan-workbench{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(260px,300px);gap:20px;height:min(66vw,670px);min-height:520px;padding:8px 20px 20px;background:#dce8eb}
+.scan-side{align-self:start;max-height:100%;min-width:0;overflow:auto}
+.scan-workbench .viewer{height:100%;min-height:0;min-width:0;overflow:hidden;background:transparent}
+.scan-workbench .viewer-empty{max-width:100%}
+.scan-workbench .viewer canvas{max-width:100%;max-height:100%}
+.scan-side .microcopy{margin-top:12px}
+.roi-panel .split-inputs label{min-width:0}
+@media(max-width:1050px){
+  .scan-workbench{height:auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:15px}
+  .scan-workbench .viewer{grid-column:1/-1;grid-row:1;height:510px}
+  .scan-workbench .field-panel{grid-column:1;grid-row:2}
+  .scan-workbench .roi-panel{grid-column:2;grid-row:2}
+  .scan-side{max-height:none}
+}
+@media(max-width:650px){
+  .setup-grid,.scan-workbench{grid-template-columns:minmax(0,1fr)}
+  .scan-workbench .viewer{grid-column:1;grid-row:1;height:390px}
+  .scan-workbench .field-panel{grid-column:1;grid-row:2}
+  .scan-workbench .roi-panel{grid-column:1;grid-row:3}
+  .viewer-head{gap:8px}
+}
+
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="brand-copy"><h1>Film Dosimetry Lab</h1><p>Raw TIFF measurements for electron film dosimetry</p></div>
+    <div class="header-pill">Offline · browser-local analysis <span aria-hidden="true">●</span></div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div><div class="eyebrow">WORKSPACE</div><h2>Reference first. Then each cutout.</h2>
+        <p>Load calibration, measure the known 10×10 reference once, then measure each field scan. The app calculates the field dose and output factor.</p></div>
+      <div class="workflow">1 <strong>Calibration</strong> <i></i> 2 <strong>Reference</strong> <i></i> 3 <strong>Field</strong></div>
+    </div>
+
+    <div class="setup-grid">
+        <section class="panel calibration-upload-panel">
+          <div class="panel-heading"><h3>1. Calibration</h3><span id="calStatus" class="badge">Not loaded</span></div>
+          <label class="upload-zone compact-upload" for="calFileInput"><span class="upload-icon" aria-hidden="true">＋</span><strong>Load calibration file</strong><span>Saved .json calibration</span></label>
+          <input id="calFileInput" type="file" accept=".json,application/json" hidden>
+          <p id="calSummary" class="microcopy">Load a calibration once. It stays available for your next paired scans and when you reopen this browser.</p>
+          <details id="createCalDetails" class="advanced-settings"><summary>Create a calibration from TIFF scans</summary>
+            <label>Calibration name<input id="calName" type="text" maxlength="100" placeholder="e.g. EBT2 batch December"></label>
+            <label class="upload-zone compact-upload paired-upload" for="calibrationScanInput"><strong>Open blank and calibration TIFFs</strong><span>Measure a blank and known-dose film centers</span></label>
+            <input id="calibrationScanInput" type="file" accept=".tif,.tiff,image/tiff" multiple hidden>
+            <p class="microcopy">Enter each known cGy in More ROI settings before clicking that calibration film. Use at least two different doses.</p>
+            <button id="createCalBtn" class="secondary-button" type="button">Save named calibration as…</button>
+            <p class="microcopy">Choose a folder in Save As. If your browser blocks the picker, the file goes to its Downloads; press Ctrl+J to locate it.</p>
+          </details>
+          <div class="cal-actions"><button id="demoBtn" class="text-button" type="button">Use measured 200–500 cGy calibration</button><button id="downloadExampleBtn" class="text-button" type="button">Save measured calibration as…</button><button id="saveCalBtn" class="text-button" type="button">Save active calibration as…</button><button id="removeCalBtn" class="text-button danger" type="button" hidden>Remove calibration</button></div>
+        </section>
+        <section class="panel reference-panel">
+          <div class="panel-heading"><h3>2. 10×10 reference</h3><span id="refStatus" class="badge missing">Waiting</span></div>
+          <label class="upload-zone compact-upload" for="referenceFileInput"><span class="upload-icon" aria-hidden="true">＋</span><strong>Open reference TIFF</strong><span>Then click its film center</span></label>
+          <input id="referenceFileInput" type="file" accept=".tif,.tiff,image/tiff" hidden>
+          <p id="refSummary" class="microcopy">Known dose: 400 cGy for 400 MU (10×10 open at 1.3 cm).</p>
+        </section>
+    </div>
+
+    <div class="panel viewer-panel">
+      <div class="panel-heading viewer-head"><div><div class="eyebrow">RAW SCAN</div><h3 id="selectedScanName">No scan selected</h3></div><span id="crosshairPos" class="coordinates">Click a film center</span></div>
+      <div class="scan-workbench">
+        <section class="panel field-panel scan-side">
+          <div class="panel-heading"><h3>3. Cutout / field</h3><span id="fieldStatus" class="badge missing">Waiting</span></div>
+          <label class="upload-zone compact-upload" for="fieldFileInput"><span class="upload-icon" aria-hidden="true">＋</span><strong>Open field TIFF</strong><span>Then click its film center</span></label>
+          <input id="fieldFileInput" type="file" accept=".tif,.tiff,image/tiff" hidden>
+          <p id="fieldSummary" class="microcopy">The field dose is calculated from its film signal and the loaded calibration.</p>
+          <details class="advanced-settings"><summary>Two films in one TIFF instead</summary>
+            <label class="upload-zone compact-upload paired-upload" for="fileInput"><strong>Open combined TIFF</strong><span>Click reference center, then field center</span></label>
+            <input id="fileInput" type="file" accept=".tif,.tiff,image/tiff" hidden>
+          </details>
+          <div id="scanList" class="scan-list" aria-label="Loaded scans"></div>
+          <div id="scanMeta" class="microcopy">48-bit RGB · uncompressed · 150 dpi recommended</div>
+          <span id="scanCount" class="visually-hidden">0 files</span>
+        </section>
+
+        <div id="viewer" class="viewer"><div id="emptyViewer" class="viewer-empty"><div class="empty-glyph" aria-hidden="true">▤</div><strong id="emptyTitle">Your film scan will appear here</strong><span id="emptyHint">Open the 10×10 reference TIFF to begin.</span></div><canvas id="scanCanvas" aria-label="Selected TIFF image; click a film center to add an ROI" hidden></canvas></div>
+
+        <section class="panel roi-panel scan-side">
+          <div class="panel-heading"><h3>Click the film center</h3></div>
+          <p id="roiHelp" class="help">Open the reference TIFF above, then click the film center.</p>
+          <div class="role-buttons" aria-label="Next film to mark"><button id="markReferenceBtn" class="role-button active" type="button" aria-pressed="true">10×10 reference</button><button id="markFieldBtn" class="role-button" type="button" aria-pressed="false">Cutout / field</button></div>
+          <label>Square ROI width <small>mm</small><input id="roiMm" type="number" min="1" max="30" step="1" value="5"></label>
+          <details class="advanced-settings" id="roiAdvanced"><summary>More ROI settings / build a calibration</summary>
+            <label>Purpose<select id="roiRole"><option value="reference">Paired reference</option><option value="field">Field / cutout</option><option value="calibration">Calibration point</option><option value="blank">Unirradiated blank</option></select></label>
+            <label>Label<input id="roiLabel" type="text" placeholder="e.g. 40 mm cutout"></label>
+            <div id="roiInputs" class="split-inputs"><label id="roiDoseLabel">Known reference / calibration dose <small>cGy</small><input id="roiDose" type="number" min="0" step="any" value="400"></label><label id="roiMULabel">Delivered <small>MU</small><input id="roiMU" type="number" min="0" step="any" value="400"></label></div>
+            <p id="calDoseNote" class="microcopy" hidden>For these 10×10 calibration films, MU is recorded equal to the entered dose in cGy.</p>
+            <p class="microcopy">To make a calibration, measure a blank and known-dose films, then save the calibration file above.</p>
+          </details>
+        </section>
+      </div>
+      <div class="viewer-footer"><span>Blue: calibration · Teal: reference · Amber: field · Gray: blank</span><span>Preview only; analysis uses the original 16-bit samples.</span></div>
+    </div>
+
+        <div class="panel results-panel">
+          <div class="tab-bar" role="tablist" aria-label="Analysis views">
+            <button class="tab" role="tab" aria-selected="false" data-tab="calibration">Calibration</button>
+            <button class="tab active" role="tab" aria-selected="true" data-tab="paired">Paired comparison</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="profiles">Profiles</button>
+          </div>
+
+          <div id="calibrationPanel" class="tab-content" role="tabpanel">
+            <div class="section-top"><div><h3>Red-channel dose response</h3><p>Fit measured 10×10 points. The line is used only within the measured dose range.</p></div><label class="compact-label">Blank red PV<input id="blankPV" type="number" min="1" max="65535" step="1" placeholder="Measure blank ROI"></label></div>
+            <div class="metric-row"><div class="metric"><span>Linear fit</span><strong id="fitEquation">Add calibration points</strong></div><div class="metric"><span>R²</span><strong id="fitR2">—</strong></div><div class="metric"><span>Largest point residual</span><strong id="fitResidual">—</strong></div></div>
+            <div class="chart-wrap"><canvas id="calCanvas" aria-label="Calibration graph"></canvas></div>
+            <p id="calNote" class="microcopy">Add an unirradiated blank and at least two known-dose films. With only two points, R² does not test linearity.</p>
+          </div>
+
+          <div id="pairedPanel" class="tab-content active" role="tabpanel">
+            <div class="section-top"><div><h3>Output factor</h3><p>Reference and field may be separate TIFFs. Their measured ROIs appear here automatically.</p></div></div>
+            <div class="pair-controls pair-selection"><label>10×10 reference ROI<select id="refSelect"><option value="">Select a reference</option></select></label><label>Cutout / field ROI<select id="sampleSelect"><option value="">Select a field</option></select></label></div>
+            <p id="pairAssumptions" class="microcopy">Using 400 MU for each film and 1 cGy/MU for the 10×10 reference.</p>
+            <details class="advanced-settings pair-advanced"><summary>Change MU, reference dose, or fit method</summary>
+              <div class="pair-controls"><label>Reference dose <small>cGy</small><input id="referenceDose" type="number" min="1" step="any" value="400"></label><label>Reference MU<input id="referenceMU" type="number" min="1" step="any" value="400"></label><label>Field MU<input id="sampleMU" type="number" min="1" step="any" value="400"></label><label>Conversion<select id="methodSelect"><option value="linear">Linear fit</option><option value="piecewise">Between nearby calibration points</option></select></label></div>
+            </details>
+            <div id="pairResult" class="pair-result empty-result">Load the calibration and measure the reference film first.</div>
+            <section class="pair-curve" aria-labelledby="pairCurveTitle">
+              <div class="curve-heading"><h3 id="pairCurveTitle">Calibration curve</h3><strong id="curveDoseLabel">Cutout dose will appear on the curve</strong></div>
+              <div class="chart-wrap pair-chart"><canvas id="pairCurveCanvas" aria-label="Calibration dose versus red optical density, with calculated cutout dose marked"></canvas></div>
+              <p id="pairCurveNote" class="microcopy">Load a calibration to see its dose response.</p>
+            </section>
+          </div>
+
+          <div id="profilesPanel" class="tab-content" role="tabpanel">
+            <div class="section-top"><div><h3>Central optical profiles</h3><p>Horizontal and vertical red-channel optical density through your selected film center, in millimeters.</p></div><label class="compact-label">Film ROI<select id="profileSelect"><option value="">Select a film</option></select></label></div>
+            <div class="chart-wrap"><canvas id="profileCanvas" aria-label="Horizontal and vertical optical profiles"></canvas></div>
+            <p id="profileNote" class="microcopy">Profiles show optical response, not a dose profile or a measured penumbra. Dose conversion outside the calibrated range is intentionally omitted.</p>
+          </div>
+        </div>
+
+    <section class="panel measurements-panel"><div class="panel-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h3>Measured regions</h3></div><div class="actions"><button id="exportBtn" class="secondary-button" type="button">Export CSV</button><button id="clearBtn" class="text-button danger" type="button">Clear all scans and ROIs</button></div></div>
+      <div class="table-scroll"><table><thead><tr><th>Scan / label</th><th>Role</th><th>Center</th><th>ROI</th><th>Red PV</th><th>Green PV</th><th>Known cGy</th><th>MU</th><th></th></tr></thead><tbody id="measurementsBody"><tr><td class="empty-table" colspan="9">No regions measured yet.</td></tr></tbody></table></div>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+  <footer>Film Dosimetry Lab · Research and QA workspace · Verify clinical results independently.</footer>
+  <script>
+// All numerical analysis uses the original 16-bit TIFF samples. Canvas values
+// are only a preview and are never used for a measurement.
+
+function parseTiff(buffer) {
+  const view = new DataView(buffer);
+  if (view.byteLength < 8) throw new Error('This file is too short to be a TIFF.');
+  const marker = String.fromCharCode(view.getUint8(0), view.getUint8(1));
+  if (marker !== 'II' && marker !== 'MM') throw new Error('Not a TIFF file (missing II/MM byte order).');
+  const little = marker === 'II';
+  const u16 = (at) => view.getUint16(at, little);
+  const u32 = (at) => view.getUint32(at, little);
+  if (u16(2) !== 42) throw new Error('BigTIFF or an unsupported TIFF variant. Use an ordinary uncompressed TIFF.');
+  const ifd = u32(4);
+  if (ifd + 2 > view.byteLength) throw new Error('TIFF directory is outside the file.');
+  const n = u16(ifd);
+  const tags = new Map();
+  const sizes = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8};
+  for (let i = 0; i < n; i++) {
+    const entry = ifd + 2 + 12 * i;
+    if (entry + 12 > view.byteLength) throw new Error('Truncated TIFF directory.');
+    const tag = u16(entry), type = u16(entry + 2), count = u32(entry + 4);
+    const unit = sizes[type];
+    if (!unit || count > 1000000) continue;
+    const length = count * unit;
+    const start = length <= 4 ? entry + 8 : u32(entry + 8);
+    if (start + length > view.byteLength) throw new Error(`TIFF tag ${tag} points outside the file.`);
+    const vals = [];
+    for (let j = 0; j < count; j++) {
+      const p = start + j * unit;
+      if (type === 1 || type === 2) vals.push(view.getUint8(p));
+      else if (type === 3) vals.push(u16(p));
+      else if (type === 4) vals.push(u32(p));
+      else if (type === 5) vals.push(u32(p) / (u32(p + 4) || 1));
+    }
+    tags.set(tag, vals);
+  }
+  const first = (tag, fallback) => tags.get(tag)?.[0] ?? fallback;
+  const width = first(256, 0), height = first(257, 0);
+  const bits = tags.get(258) ?? [];
+  const compression = first(259, 1), photometric = first(262, -1);
+  const channels = first(277, bits.length);
+  const planar = first(284, 1);
+  if (!width || !height || width * height > 150000000) throw new Error('Invalid or excessively large TIFF dimensions.');
+  if (compression !== 1) throw new Error('Compressed TIFF is not supported. Save as uncompressed TIFF in Epson Scan.');
+  if (planar !== 1) throw new Error('Planar TIFF is not supported. Use interleaved RGB.');
+  if (photometric !== 2 || channels !== 3 || bits.length !== 3 || !bits.every((v) => v === bits[0]) || ![8, 16].includes(bits[0])) {
+    throw new Error('Expected 8-bit or 48-bit interleaved RGB TIFF. Use 48-bit Color in Epson Scan.');
+  }
+  const offsets = tags.get(273) ?? [], byteCounts = tags.get(279) ?? [];
+  const rowsPerStrip = first(278, height);
+  if (!offsets.length || offsets.length !== byteCounts.length || rowsPerStrip < 1) throw new Error('Invalid TIFF strip layout.');
+  const raw = new Uint16Array(width * height * 3);
+  const bytesPerSample = bits[0] / 8;
+  const bytesPerRow = width * 3 * bytesPerSample;
+  for (let s = 0; s < offsets.length; s++) {
+    const startRow = s * rowsPerStrip;
+    const rows = Math.min(rowsPerStrip, height - startRow);
+    if (rows <= 0) break;
+    const expected = rows * bytesPerRow;
+    if (byteCounts[s] < expected || offsets[s] + expected > view.byteLength) throw new Error('A TIFF strip is incomplete.');
+    const destination = startRow * width * 3;
+    for (let k = 0; k < rows * width * 3; k++) {
+      raw[destination + k] = bits[0] === 16 ? u16(offsets[s] + 2 * k) : view.getUint8(offsets[s] + k) * 257;
+    }
+  }
+  const xRes = first(282, 150), resolutionUnit = first(296, 2);
+  const dpi = resolutionUnit === 3 ? xRes * 2.54 : xRes;
+  return {width, height, dpi: Number.isFinite(dpi) && dpi > 0 ? dpi : 150,
+    bitsPerChannel: bits[0], compression, icc: tags.has(34675), raw};
+}
+
+function median(values) {
+  if (!values.length) return NaN;
+  values.sort((a, b) => a - b);
+  const mid = values.length >> 1;
+  return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+}
+
+function measureROI(scan, cx, cy, sizePx) {
+  const half = Math.floor(sizePx / 2);
+  const x0 = Math.max(0, cx - half), x1 = Math.min(scan.width, cx + Math.max(1, sizePx - half));
+  const y0 = Math.max(0, cy - half), y1 = Math.min(scan.height, cy + Math.max(1, sizePx - half));
+  if ((x1 - x0) * (y1 - y0) < 25) throw new Error('The ROI is too close to the scan edge.');
+  const channels = [[], [], []];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const offset = (y * scan.width + x) * 3;
+    for (let c = 0; c < 3; c++) channels[c].push(scan.raw[offset + c]);
+  }
+  return {red: median(channels[0]), green: median(channels[1]), blue: median(channels[2]), pixels: channels[0].length};
+}
+
+const netOD = (blankPV, filmPV) => Math.log10(blankPV / filmPV);
+
+// A small, inspectable file contains measured calibration values, not TIFF data.
+// Reject malformed or non-monotonic curves before they can become active.
+function validateCalibrationFile(data) {
+  if (!data || data.format !== 'film-dosimetry-calibration' || data.version !== 1) {
+    throw new Error('Not a Film Dosimetry Lab calibration file (version 1).');
+  }
+  const blankRedPV = Number(data.blankRedPV);
+  if (!Number.isFinite(blankRedPV) || blankRedPV <= 0 || blankRedPV > 65535) throw new Error('Invalid blank red pixel value.');
+  if (!Array.isArray(data.points) || data.points.length < 2 || data.points.length > 50) throw new Error('Calibration needs 2–50 known-dose points.');
+  const points = data.points.map(p => ({doseCgy: Number(p.doseCgy), redPV: Number(p.redPV)})).sort((a,b)=>a.doseCgy-b.doseCgy);
+  if (points.some(p => !Number.isFinite(p.doseCgy) || p.doseCgy <= 0 || !Number.isFinite(p.redPV) || p.redPV <= 0 || p.redPV >= blankRedPV)) throw new Error('Invalid calibration dose or red pixel value.');
+  if (points.some((p,i)=>i>0 && (p.doseCgy <= points[i-1].doseCgy || p.redPV >= points[i-1].redPV))) throw new Error('Calibration doses must differ and film signal must darken as dose increases.');
+  const defaultMU = data.defaultMU === undefined ? 400 : Number(data.defaultMU);
+  const referenceCgyPerMU = data.referenceCgyPerMU === undefined ? 1 : Number(data.referenceCgyPerMU);
+  if (!(defaultMU > 0) || !Number.isFinite(defaultMU) || !(referenceCgyPerMU > 0) || !Number.isFinite(referenceCgyPerMU)) throw new Error('Invalid paired-film MU or reference cGy/MU.');
+  const fit = fitLinear(points.map(p=>({dose:p.doseCgy,od:netOD(blankRedPV,p.redPV)})));
+  if (!Number.isFinite(fit.slope)) throw new Error('Calibration fit is invalid.');
+  return {format:data.format,version:1,label:String(data.label||'Saved calibration').slice(0,100),blankRedPV,points,defaultMU,referenceCgyPerMU};
+}
+
+function fitLinear(points) {
+  if (points.length < 2) throw new Error('Add at least two calibration doses.');
+  const n = points.length;
+  const meanD = points.reduce((a, p) => a + p.dose, 0) / n;
+  const meanOD = points.reduce((a, p) => a + p.od, 0) / n;
+  const variance = points.reduce((a, p) => a + (p.dose - meanD) ** 2, 0);
+  if (variance === 0) throw new Error('Calibration doses must differ.');
+  const slope = points.reduce((a, p) => a + (p.dose - meanD) * (p.od - meanOD), 0) / variance;
+  if (!(slope > 0)) throw new Error('Calibration does not darken as dose increases. Check labels and ROIs.');
+  const intercept = meanOD - slope * meanD;
+  const meanSquares = points.reduce((a, p) => a + (p.od - meanOD) ** 2, 0);
+  const residualSquares = points.reduce((a, p) => a + (p.od - (slope * p.dose + intercept)) ** 2, 0);
+  const r2 = n >= 3 && meanSquares > 0 ? 1 - residualSquares / meanSquares : null;
+  const residuals = points.map((p) => ({dose: p.dose, errorCgy: (p.od - intercept) / slope - p.dose}));
+  return {slope, intercept, r2, residuals, minDose: Math.min(...points.map(p => p.dose)), maxDose: Math.max(...points.map(p => p.dose))};
+}
+
+function interpolateDose(points, od) {
+  const sorted = [...points].sort((a, b) => a.od - b.od);
+  if (od < sorted[0].od || od > sorted.at(-1).od) return null;
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i], b = sorted[i + 1];
+    if (od >= a.od && od <= b.od) return a.dose + (od - a.od) * (b.dose - a.dose) / (b.od - a.od);
+  }
+  return null;
+}
+
+function interpolateOD(points, dose) {
+  const sorted = [...points].sort((a, b) => a.dose - b.dose);
+  if (dose < sorted[0].dose || dose > sorted.at(-1).dose) return null;
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i], b = sorted[i + 1];
+    if (dose >= a.dose && dose <= b.dose) return a.od + (dose - a.dose) * (b.od - a.od) / (b.dose - a.dose);
+  }
+  return null;
+}
+
+function analyzePair({reference, sample, referenceDose, referenceMU, sampleMU, points, fit, method = 'linear'}) {
+  // The reference anchors the known dose. For separate scans this assumes
+  // matching scanner settings and comparable response across scan positions.
+  const differenceOD = Math.log10(reference.red / sample.red);
+  const result = {differenceOD, referencePV: reference.red, samplePV: sample.red, separateScans:reference.scanId !== sample.scanId};
+  if (!fit || !Number.isFinite(referenceDose) || referenceDose <= 0 || !Number.isFinite(referenceMU) || referenceMU <= 0 || !Number.isFinite(sampleMU) || sampleMU <= 0) return result;
+  if (referenceDose < fit.minDose || referenceDose > fit.maxDose) throw new Error('Reference dose is outside the calibration range.');
+  let sampleDose;
+  if (method === 'piecewise') {
+    const refOD = interpolateOD(points, referenceDose);
+    sampleDose = interpolateDose(points, refOD + differenceOD);
+  } else sampleDose = referenceDose + differenceOD / fit.slope;
+  if (sampleDose === null || sampleDose < fit.minDose || sampleDose > fit.maxDose) throw new Error('Sample falls outside the measured calibration range.');
+  result.sampleDose = sampleDose;
+  result.outputRatio = (sampleDose / sampleMU) / (referenceDose / referenceMU);
+  return result;
+}
+
+function profile(scan, cx, cy, axis, blankPV = null, averageWidth = 5) {
+  const extent = axis === 'horizontal' ? scan.width : scan.height;
+  const center = axis === 'horizontal' ? cx : cy;
+  const half = Math.floor(averageWidth / 2);
+  const values = [];
+  for (let position = 0; position < extent; position++) {
+    const samples = [];
+    for (let shift = -half; shift <= half; shift++) {
+      const x = axis === 'horizontal' ? position : cx + shift;
+      const y = axis === 'horizontal' ? cy + shift : position;
+      if (x >= 0 && x < scan.width && y >= 0 && y < scan.height) samples.push(scan.raw[(y * scan.width + x) * 3]);
+    }
+    values.push(median(samples));
+  }
+  let lo = center, hi = center;
+  while (lo > 0 && values[lo - 1] < 50000) lo--;
+  while (hi < extent - 1 && values[hi + 1] < 50000) hi++;
+  const sample = [];
+  for (let p = lo; p <= hi; p += 2) sample.push({mm: (p - center) * 25.4 / scan.dpi, od: Math.log10((blankPV || 65535) / values[p]), pv: values[p]});
+  return sample;
+}
+
+
+
+const $ = (id) => document.getElementById(id);
+const CAL_STORAGE_KEY = 'film-dosimetry-calibration-v1';
+const state = {scans: [], rois: [], activeScanId: null, selectedRoiId: null, calibration: null};
+const palette = {calibration: '#3478b5', reference: '#118f88', field: '#e6a03b', blank: '#8595a0'};
+const roleNames = {calibration: 'Calibration', reference: 'Reference', field: 'Field', blank: 'Blank'};
+let toastTimer;
+const number = (value, digits = 0) => Number.isFinite(value) ? Number(value).toFixed(digits) : '—';
+const safe = (text) => String(text ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const id = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+function toast(message, error = false) {
+  const node = $('toast'); node.textContent = message; node.classList.toggle('error', error); node.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => node.hidden = true, 4700);
+}
+
+function blankPV() { const n = state.calibration?.blankRedPV ?? Number($('blankPV').value); return n > 0 && n <= 65535 ? n : null; }
+function scanById(scanId) { return state.scans.find(s => s.id === scanId); }
+function selectedScan() { return scanById(state.activeScanId); }
+function calData() {
+  const blank = blankPV();
+  const points = blank ? state.calibration
+    ? state.calibration.points.map(p => ({dose:p.doseCgy,od:netOD(blank,p.redPV),label:`${p.doseCgy} cGy`}))
+    : state.rois.filter(r => r.role === 'calibration' && r.dose > 0).map(r => ({dose: r.dose, od: netOD(blank, r.red), label: r.label})) : [];
+  points.sort((a,b) => a.dose - b.dose);
+  let fit = null, issue = null;
+  try {
+    if (points.some((p,i) => i && p.od <= points[i-1].od && p.dose > points[i-1].dose)) throw new Error('Calibration OD is not increasing with dose. Check points and film handling.');
+    if (points.length >= 2) fit = fitLinear(points);
+  } catch(e) { issue = e.message; }
+  return {points, fit, issue};
+}
+
+function makePreview(scan) {
+  const c = document.createElement('canvas'); c.width = scan.width; c.height = scan.height;
+  const ctx = c.getContext('2d', {willReadFrequently: false});
+  const image = ctx.createImageData(scan.width, scan.height);
+  for (let i = 0; i < scan.width * scan.height; i++) {
+    const rawIdx = i * 3, outIdx = i * 4;
+    for (let k = 0; k < 3; k++) image.data[outIdx + k] = Math.round(scan.raw[rawIdx + k] / 257);
+    image.data[outIdx + 3] = 255;
+  }
+  ctx.putImageData(image,0,0); return c;
+}
+
+async function loadFiles(files,kind) {
+  let loaded = 0;
+  for (const file of files) {
+    try {
+      const decoded = parseTiff(await file.arrayBuffer());
+      const scan = {id: id(), name: file.name, kind, ...decoded};
+      scan.preview = makePreview(scan);
+      state.scans.push(scan); state.activeScanId = scan.id; loaded++;
+    } catch (e) {toast(`${file.name}: ${e.message}`, true);}
+  }
+  for(const key of ['fileInput','referenceFileInput','fieldFileInput','calibrationScanInput'])$(key).value='';
+  if (loaded) {
+    if(kind==='reference'){$('refSelect').value='';setRole('reference');}
+    if(kind==='field'){$('sampleSelect').value='';setRole('field');$('roiMU').value=$('sampleMU').value;}
+    if(kind==='combined'){$('refSelect').value='';$('sampleSelect').value='';setRole('reference');}
+    if(kind==='calibration'){
+      const hasBlank=state.rois.some(r=>r.role==='blank'&&scanById(r.scanId)?.kind==='calibration');
+      setRole(hasBlank?'calibration':'blank');
+      if(hasBlank)$('roiDose').value='';
+      $('roiAdvanced').open=true;
+    }
+    selectTab(kind==='calibration'?'calibration':'paired');
+  }
+  render();
+  if (loaded) toast(kind==='reference'?'Reference scan ready. Click its film center.':kind==='field'?'Field scan ready. Click its film center to calculate the output factor.':kind==='combined'?'Combined scan ready. Click the reference, then the field center.':$('roiRole').value==='blank'?'Calibration scan ready. Click the blank film center first.':'Calibration scan ready. Enter its known cGy, then click the film center.');
+}
+
+function activateCalibration(data, persist = true) {
+  state.calibration = validateCalibrationFile(data);
+  $('blankPV').value = state.calibration.blankRedPV;
+  $('blankPV').disabled = true;
+  $('referenceMU').value = state.calibration.defaultMU;
+  $('sampleMU').value = state.calibration.defaultMU;
+  $('referenceDose').value = Number((state.calibration.defaultMU * state.calibration.referenceCgyPerMU).toFixed(4));
+  $('roiMU').value = state.calibration.defaultMU;
+  $('roiDose').value = $('referenceDose').value;
+  if (persist) {
+    try {localStorage.setItem(CAL_STORAGE_KEY, JSON.stringify(state.calibration));}
+    catch {toast('Calibration loaded for this tab, but browser storage is unavailable.',true);}
+  }
+  render();
+}
+
+async function loadCalibrationFile(file) {
+  try {
+    if (file.size > 1024 * 1024) throw new Error('Calibration file is too large.');
+    const parsed = JSON.parse(await file.text());
+    activateCalibration(parsed);
+    toast(`${state.calibration.label} is ready and stays loaded for paired scans.`);
+  } catch (e) {toast(`${file.name}: ${e.message}`,true);}
+  $('calFileInput').value = '';
+}
+
+function saveCalibrationFile() {
+  if(!state.calibration){$('createCalDetails').open=true;return toast('Create and name a calibration first, or load a saved file.',true);}
+  saveCalibrationToDisk(state.calibration);
+}
+
+async function saveCalibrationToDisk(data) {
+  const name=data.label.replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/^_+|_+$/g,'').slice(0,70)||'Calibration';
+  const filename=`Film_Calibration_${name}.json`;
+  if(typeof window.showSaveFilePicker==='function'){
+    let handle;
+    try {
+      handle=await window.showSaveFilePicker({id:'film-calibration',suggestedName:filename,
+        types:[{description:'Film calibration JSON',accept:{'application/json':['.json']}}]});
+    }catch(e){
+      if(e.name==='AbortError'){toast('Save cancelled.');return false;}
+      // Some embedded browsers expose the picker but disallow opening it.
+      // In that case a normal browser download still preserves the calibration.
+    }
+    if(handle){
+      try {
+        const writable=await handle.createWritable();
+        await writable.write(JSON.stringify(data,null,2));
+        await writable.close();
+        toast(`Saved ${handle.name} in the folder you selected.`);
+        return true;
+      }catch(e){toast(`Could not save the calibration file: ${e.message}`,true);return false;}
+    }
+  }
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('Folder picker unavailable here. Download started; press Ctrl+J to find the file.');
+  return true;
+}
+
+async function createCalibrationFile() {
+  const label=$('calName').value.trim();
+  if(!label)return toast('Give this calibration a name before saving it.',true);
+  const blank=state.rois.filter(r=>r.role==='blank'&&scanById(r.scanId)?.kind==='calibration').at(-1);
+  const readings=state.rois.filter(r=>r.role==='calibration'&&r.dose>0&&scanById(r.scanId)?.kind==='calibration');
+  if(!blank || readings.length<2)return toast('Measure a blank and at least two known-dose calibration film centers.',true);
+  try {
+    const data=validateCalibrationFile({format:'film-dosimetry-calibration',version:1,label,blankRedPV:blank.red,
+      points:readings.map(r=>({doseCgy:r.dose,redPV:r.red})),defaultMU:Number($('referenceMU').value)||400,
+      referenceCgyPerMU:(Number($('referenceDose').value)||400)/(Number($('referenceMU').value)||400)});
+    if(await saveCalibrationToDisk(data))activateCalibration(data);
+  }catch(e){toast(e.message,true);}
+}
+
+function removeCalibration() {
+  state.calibration=null;
+  try{localStorage.removeItem(CAL_STORAGE_KEY);}catch{}
+  $('blankPV').disabled=false;
+  $('blankPV').value=state.rois.find(r=>r.role==='blank')?.red??'';
+  render();toast('Calibration removed. Your paired scan remains loaded.');
+}
+
+function renderCalStatus() {
+  const cal=state.calibration;
+  $('calStatus').textContent=cal?'Ready':'Not loaded';
+  $('calStatus').classList.toggle('missing',!cal);
+  $('removeCalBtn').hidden=!cal;
+  const fit=calData().fit;
+  $('calSummary').textContent=cal?`${cal.label} · ${cal.points.length} points${fit?.r2===null?'':` · R² ${fit?.r2?.toFixed(4)}`}. Saved in this browser.`:
+    'Load a calibration once. It stays available for your next paired scans and when you reopen this browser.';
+}
+
+function setRole(role) {
+  $('roiRole').value=role;
+  for(const [buttonId,value] of [['markReferenceBtn','reference'],['markFieldBtn','field']]){
+    const button=$(buttonId),active=role===value;
+    button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+  }
+  if(role==='reference'){$('roiDose').value=$('referenceDose').value;$('roiMU').value=$('referenceMU').value;}
+  if(role==='field')$('roiMU').value=$('sampleMU').value;
+  if(role==='blank')$('roiDose').value='0';
+  $('roiDoseLabel').hidden=role==='field';
+  $('roiMULabel').hidden=role==='calibration'||role==='blank';
+  $('roiInputs').classList.toggle('single-input',role==='calibration'||role==='blank');
+  $('calDoseNote').hidden=role!=='calibration';
+  renderProgress();
+}
+
+function renderProgress() {
+  const reference=state.rois.find(r=>r.id===$('refSelect').value);
+  const field=state.rois.find(r=>r.id===$('sampleSelect').value);
+  $('refStatus').textContent=reference?'Recorded':'Waiting';
+  $('refStatus').classList.toggle('missing',!reference);
+  $('refSummary').textContent=reference?`Stored red PV ${number(reference.red)} · ${number(Number($('referenceDose').value),1)} cGy / ${number(Number($('referenceMU').value))} MU.`:
+    `Known dose: ${number(Number($('referenceDose').value),1)} cGy for ${number(Number($('referenceMU').value))} MU (10×10 open).`;
+  $('fieldStatus').textContent=field?'Measured':'Waiting';
+  $('fieldStatus').classList.toggle('missing',!field);
+  $('fieldSummary').textContent=field?`Field red PV ${number(field.red)} · ${number(Number($('sampleMU').value))} MU. Calculated dose and output factor appear at right.`:
+    'The field dose is calculated from its film signal. You do not enter it.';
+  const scan=selectedScan();
+  $('roiHelp').textContent=scan?.kind==='reference'?'Click the 10×10 reference film center to store its reading.':scan?.kind==='field'?'Click the cutout film center. The app calculates its dose.':scan?.kind==='combined'?'Click the reference center, then the cutout center.':scan?.kind==='calibration'?'Mark the blank, then enter each known cGy and click its film center.':reference?'Reference recorded. Open a cutout TIFF above.':'Open the reference TIFF above, then click the film center.';
+  $('emptyTitle').textContent=reference?'Reference reading stored':'Your film scan will appear here';
+  $('emptyHint').textContent=reference?'Open the cutout TIFF to calculate its output factor.':'Open the 10×10 reference TIFF to begin.';
+}
+
+function selectTab(name) {
+  document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active));});
+  document.querySelectorAll('.tab-content').forEach(p=>p.classList.toggle('active',p.id===`${name}Panel`));
+  renderCalibration();updatePair();drawProfiles();
+}
+
+function renderScanList() {
+  $('scanCount').textContent = `${state.scans.length} file${state.scans.length === 1 ? '' : 's'}`;
+  $('scanList').innerHTML = '';
+  for (const scan of state.scans) {
+    const button = document.createElement('button');button.type = 'button';button.className = `scan-button${scan.id === state.activeScanId ? ' active' : ''}`;
+    const icon = document.createElement('span'); icon.textContent = '▤';
+    const name = document.createElement('span');name.className = 'scan-name'; name.textContent = scan.name; name.title = scan.name;
+    button.append(icon,name); button.addEventListener('click', () => {state.activeScanId = scan.id;if(scan.kind==='reference'||scan.kind==='field')setRole(scan.kind);render();});$('scanList').append(button);
+  }
+  const scan = selectedScan();
+  $('scanMeta').textContent = scan ? `${scan.width} × ${scan.height} px · ${scan.bitsPerChannel * 3}-bit RGB · ${number(scan.dpi)} dpi · no compression${scan.icc ? ' · ICC present' : ' · no ICC'}` : '48-bit RGB · uncompressed · 150 dpi recommended';
+  $('selectedScanName').textContent = scan?.name ?? 'No scan selected';
+}
+
+function renderViewer() {
+  const scan = selectedScan(), canvas = $('scanCanvas');
+  canvas.hidden = !scan; $('emptyViewer').hidden = !!scan;
+  if (!scan) return;
+  canvas.width = scan.width;canvas.height = scan.height;
+  const ctx = canvas.getContext('2d');ctx.drawImage(scan.preview,0,0);
+  for (const roi of state.rois.filter(r => r.scanId === scan.id)) {
+    const half = roi.sizePx / 2;ctx.lineWidth = roi.id === state.selectedRoiId ? 3 : 2;
+    ctx.strokeStyle = palette[roi.role];ctx.fillStyle = palette[roi.role];
+    ctx.strokeRect(roi.x-half,roi.y-half,roi.sizePx,roi.sizePx);
+    ctx.beginPath();ctx.moveTo(roi.x-5,roi.y);ctx.lineTo(roi.x+5,roi.y);ctx.moveTo(roi.x,roi.y-5);ctx.lineTo(roi.x,roi.y+5);ctx.stroke();
+    ctx.font = 'bold 13px system-ui';const label = roi.label.slice(0,23);const labelWidth = ctx.measureText(label).width + 12;
+    const lx = Math.max(0,Math.min(scan.width-labelWidth,roi.x-half));const ly = Math.max(17,roi.y-half-5);
+    ctx.fillRect(lx,ly-17,labelWidth,20);ctx.fillStyle = '#fff';ctx.fillText(label,lx+6,ly-3);
+  }
+}
+
+function addROI(event) {
+  const scan = selectedScan();if (!scan) return;
+  const rect = $('scanCanvas').getBoundingClientRect();
+  const x = Math.max(0,Math.min(scan.width-1,Math.floor((event.clientX-rect.left)*scan.width/rect.width)));
+  const y = Math.max(0,Math.min(scan.height-1,Math.floor((event.clientY-rect.top)*scan.height/rect.height)));
+  const sizeMm = Number($('roiMm').value);
+  if (!(sizeMm >= 1 && sizeMm <= 30)) return toast('Choose an ROI width between 1 and 30 mm.',true);
+  const sizePx = Math.max(3,Math.round(sizeMm*scan.dpi/25.4));
+  const role = $('roiRole').value, doseInput = $('roiDose').value, muInput = $('roiMU').value;
+  const dose = doseInput === '' ? null : Number(doseInput);
+  const mu = role === 'calibration' ? dose : role === 'blank' ? 0 : muInput === '' ? null : Number(muInput);
+  if (role === 'calibration' && !(dose > 0)) return toast('Enter the known cGy for this calibration film.',true);
+  if (role === 'reference' && !(dose > 0)) return toast('Enter the known cGy for the paired reference.',true);
+  if (role === 'blank' && dose !== null && dose !== 0) return toast('A blank film has 0 cGy.',true);
+  if (role === 'field' && !(mu > 0)) return toast('Enter the field’s delivered MU.',true);
+  let reading;
+  try {reading = measureROI(scan,x,y,sizePx);} catch(e) {return toast(e.message,true);}
+  if (reading.red > 50000) return toast('That looks like the scanner background. Click inside a film.',true);
+  const defaults = {calibration:`10×10 ${dose} cGy`,reference:'10×10 open',field:'Cutout / field',blank:'Blank 0 MU'};
+  const roi = {id:id(),scanId:scan.id,x,y,sizePx,sizeMm,role,label:$('roiLabel').value.trim()||defaults[role],dose:role === 'blank'?0:role === 'field'?null:dose,mu, ...reading};
+  state.rois.push(roi);state.selectedRoiId = roi.id;
+  if (role === 'blank' && !state.calibration) $('blankPV').value = Math.round(roi.red);
+  $('crosshairPos').textContent = `x ${x} · y ${y} · ${sizePx} px ROI`;
+  render();
+  if (role === 'reference') {$('refSelect').value = roi.id;fillReference();}
+  if (role === 'field') {$('sampleSelect').value = roi.id;fillSample();}
+  if (role === 'reference') setRole('field');
+  if (role === 'reference' && scan.kind === 'reference') {state.activeScanId=null;render();}
+  if (role === 'blank' && scan.kind === 'calibration') {setRole('calibration');$('roiDose').value='';}
+  if (role === 'field') selectTab('paired');
+  $('roiLabel').value = '';
+  updatePair();
+  toast(role==='reference' && scan.kind==='reference'?`Reference stored: red PV ${number(roi.red)}. Open a cutout TIFF next.`:
+    role==='field'?`Field red PV ${number(roi.red)}. See the calculated output factor below.`:`${roi.label}: red PV ${number(roi.red)} (${reading.pixels} raw pixels)`);
+}
+
+function renderMeasurements() {
+  const tbody = $('measurementsBody');
+  if (!state.rois.length) {tbody.innerHTML = '<tr><td class="empty-table" colspan="9">No regions measured yet.</td></tr>';return;}
+  tbody.innerHTML = state.rois.map(r => `<tr data-roi="${safe(r.id)}" class="${r.id === state.selectedRoiId?'selected':''}"><td><strong>${safe(r.label)}</strong><span class="secondary">${safe(scanById(r.scanId)?.name ?? 'Today’s example')}</span></td><td><span class="role-tag role-${safe(r.role)}">${roleNames[r.role]}</span></td><td>${r.x===null?'—':`${r.x}, ${r.y}`}</td><td>${r.sizeMm===null?'—':`${number(r.sizeMm,1)} mm`}</td><td>${number(r.red)}</td><td>${number(r.green)}</td><td>${r.dose===null?'—':number(r.dose,1)}</td><td>${r.mu===null?'—':number(r.mu,0)}</td><td><button class="delete-row" data-delete="${safe(r.id)}" type="button" aria-label="Delete ${safe(r.label)}">Delete</button></td></tr>`).join('');
+  tbody.querySelectorAll('tr[data-roi]').forEach(row => row.addEventListener('click', e => {
+    if (e.target.closest('[data-delete]')) return;
+    const roi=state.rois.find(r=>r.id===row.dataset.roi);if(!roi)return;
+    state.selectedRoiId=roi.id;if(scanById(roi.scanId))state.activeScanId=roi.scanId;render();
+  }));
+  tbody.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', e => {
+    e.stopPropagation();const rid=button.dataset.delete;
+    state.rois=state.rois.filter(r=>r.id!==rid);
+    if(state.selectedRoiId===rid)state.selectedRoiId=null;
+    if($('refSelect').value===rid)$('refSelect').value='';
+    if($('sampleSelect').value===rid)$('sampleSelect').value='';
+    if($('profileSelect').value===rid)$('profileSelect').value='';
+    render();
+  }));
+}
+
+function drawBase(canvas) {
+  const width=canvas.clientWidth||600,height=canvas.clientHeight||270,dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);return {ctx,width,height};
+}
+function emptyChart(ctx,width,height,message) {
+  ctx.fillStyle='#f8fbfc';ctx.fillRect(0,0,width,height);ctx.fillStyle='#8297a1';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText(message,width/2,height/2);ctx.textAlign='left';
+}
+function drawPlot(canvas,series,xLabel,yLabel,{verticalZero=false,marker=null,emptyMessage='Choose a film ROI to see the data.'}={}) {
+  const {ctx,width,height}=drawBase(canvas);
+  if (!series.length || series.every(s=>!s.values?.length)) return emptyChart(ctx,width,height,emptyMessage);
+  const pad={left:62,right:25,top:21,bottom:47};
+  const all=series.flatMap(s=>s.values||[]).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+  if(!all.length)return emptyChart(ctx,width,height,'No valid points in this view.');
+  let minX=Math.min(...all.map(p=>p.x)),maxX=Math.max(...all.map(p=>p.x)),minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));
+  if(minX===maxX){minX-=1;maxX+=1;}if(minY===maxY){minY-=.01;maxY+=.01;}
+  const dy=(maxY-minY)*.13;minY-=dy;maxY+=dy;
+  const X=x=>pad.left+(x-minX)/(maxX-minX)*(width-pad.left-pad.right);
+  const Y=y=>height-pad.bottom-(y-minY)/(maxY-minY)*(height-pad.top-pad.bottom);
+  ctx.strokeStyle='#e5edf0';ctx.lineWidth=1;ctx.font='11px system-ui';ctx.fillStyle='#6a8290';
+  for(let i=0;i<=4;i++){
+    const x=pad.left+(width-pad.left-pad.right)*i/4,y=pad.top+(height-pad.top-pad.bottom)*i/4;
+    ctx.beginPath();ctx.moveTo(x,pad.top);ctx.lineTo(x,height-pad.bottom);ctx.moveTo(pad.left,y);ctx.lineTo(width-pad.right,y);ctx.stroke();
+    ctx.textAlign='center';ctx.fillText(number(minX+(maxX-minX)*i/4,0),x,height-pad.bottom+16);
+    ctx.textAlign='right';ctx.fillText(number(maxY-(maxY-minY)*i/4,3),pad.left-7,y+4);
+  }
+  if(verticalZero&&minX<0&&maxX>0){ctx.setLineDash([4,4]);ctx.strokeStyle='#b4c9cf';ctx.beginPath();ctx.moveTo(X(0),pad.top);ctx.lineTo(X(0),height-pad.bottom);ctx.stroke();ctx.setLineDash([]);}
+  ctx.textAlign='center';ctx.fillStyle='#496676';ctx.font='12px system-ui';ctx.fillText(xLabel,width/2,height-8);
+  ctx.save();ctx.translate(14,height/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLabel,0,0);ctx.restore();
+  series.forEach(s=>{
+    ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2.5;
+    if(s.line){ctx.beginPath();s.values.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();}
+    if(s.dots)s.values.forEach(p=>{ctx.beginPath();ctx.arc(X(p.x),Y(p.y),4,0,2*Math.PI);ctx.fill();});
+  });
+  let legendX=pad.left+9;ctx.font='12px system-ui';ctx.textAlign='left';
+  for(const s of series){ctx.fillStyle=s.color;ctx.fillRect(legendX,pad.top-11,10,10);legendX+=16;ctx.fillStyle='#516d7b';ctx.fillText(s.name,legendX,pad.top-2);legendX+=ctx.measureText(s.name).width+22;}
+  if(marker && Number.isFinite(marker.x) && Number.isFinite(marker.y)){
+    const px=X(marker.x),py=Y(marker.y);
+    ctx.save();ctx.strokeStyle=marker.color||'#a74a48';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);
+    ctx.beginPath();ctx.moveTo(px,py+8);ctx.lineTo(px,height-pad.bottom);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py,7,0,2*Math.PI);ctx.fill();ctx.lineWidth=3;ctx.stroke();
+    ctx.font='bold 13px system-ui';const label=marker.label||`${number(marker.x,1)} cGy`;
+    const labelWidth=ctx.measureText(label).width+18;
+    const labelX=Math.max(pad.left+2,Math.min(width-pad.right-labelWidth,px-labelWidth/2));
+    const labelY=py>pad.top+52?py-33:py+15;
+    ctx.fillStyle='#fff';ctx.strokeStyle='#d7e5e7';ctx.lineWidth=1;
+    ctx.fillRect(labelX,labelY,labelWidth,25);ctx.strokeRect(labelX,labelY,labelWidth,25);
+    ctx.fillStyle=marker.color||'#a74a48';ctx.fillText(label,labelX+9,labelY+17);ctx.restore();
+  }
+}
+
+function renderCalibration() {
+  const {points,fit,issue}=calData();
+  $('fitEquation').textContent=fit?`netOD = ${fit.slope.toFixed(7)} × cGy ${fit.intercept>=0?'+':'−'} ${Math.abs(fit.intercept).toFixed(5)}`:'Add calibration points';
+  $('fitR2').textContent=fit?.r2===null||!fit?'—':fit.r2.toFixed(4);
+  $('fitResidual').textContent=fit?`±${Math.max(...fit.residuals.map(r=>Math.abs(r.errorCgy))).toFixed(1)} cGy`:'—';
+  $('calNote').textContent=issue||(!blankPV()?'Measure a blank ROI or enter its red PV to calculate netOD.':points.length<2?'Add at least two known-dose ROIs.':points.length===2?'Two points define a line exactly; add a third point to assess linearity.':`Fit over ${number(fit.minDose)}–${number(fit.maxDose)} cGy. R² describes these points; check residuals for dose accuracy.`);
+  if(!$('calibrationPanel').classList.contains('active'))return;
+  const lines=[];if(fit)lines.push({name:'Linear fit',color:'#dc8419',line:true,values:[{x:fit.minDose,y:fit.slope*fit.minDose+fit.intercept},{x:fit.maxDose,y:fit.slope*fit.maxDose+fit.intercept}]});
+  if(points.length)lines.push({name:'Measured',color:'#2076a1',dots:true,values:points.map(p=>({x:p.dose,y:p.od}))});
+  drawPlot($('calCanvas'),lines,'Dose (cGy)','Red netOD');
+}
+
+function renderPairCurve(result=null) {
+  if(!$('pairedPanel').classList.contains('active'))return;
+  const {points,fit}=calData();
+  const chart=$('pairCurveCanvas'),label=$('curveDoseLabel'),note=$('pairCurveNote');
+  if(!state.calibration||!fit){
+    label.textContent='Cutout dose will appear on the curve';
+    note.textContent='Load or create a calibration to see its dose response.';
+    drawPlot(chart,[],'Dose (cGy)','Red netOD',{emptyMessage:'Load a calibration to see the curve.'});
+    return;
+  }
+  const piecewise=$('methodSelect').value==='piecewise';
+  const line=piecewise?points.map(p=>({x:p.dose,y:p.od})):[{x:fit.minDose,y:fit.slope*fit.minDose+fit.intercept},{x:fit.maxDose,y:fit.slope*fit.maxDose+fit.intercept}];
+  const series=[{name:piecewise?'Between points':'Linear fit',color:'#dc8419',line:true,values:line},
+    {name:'Measured calibration',color:'#2076a1',dots:true,values:points.map(p=>({x:p.dose,y:p.od}))}];
+  const dose=result?.sampleDose;
+  const od=Number.isFinite(dose)?(piecewise?interpolateOD(points,dose):fit.slope*dose+fit.intercept):null;
+  const marker=Number.isFinite(od)?{x:dose,y:od,label:`Cutout ${dose.toFixed(1)} cGy`,color:'#a74a48'}:null;
+  label.textContent=marker?`Cutout dose: ${dose.toFixed(1)} cGy`:'Cutout dose will appear on the curve';
+  note.textContent=marker?'The cutout marker is placed using the known reference dose and the measured red-signal difference.':'Click the cutout film center to mark its calculated dose.';
+  drawPlot(chart,series,'Dose (cGy)','Red netOD',{marker});
+}
+
+function renderSelections() {
+  const all=state.rois.filter(r=>r.role!=='blank'&&scanById(r.scanId));
+  for(const [selectId,empty] of [['refSelect','Select a reference'],['sampleSelect','Select a field'],['profileSelect','Select a film']]){
+    const select=$(selectId),old=select.value;
+    select.innerHTML=`<option value="">${empty}</option>`;
+    const relevant=all.filter(r=>selectId==='profileSelect'||r.role===(selectId==='refSelect'?'reference':'field'));
+    for(const r of relevant){const option=document.createElement('option');option.value=r.id;option.textContent=`${roleNames[r.role]}: ${r.label} — ${scanById(r.scanId).name}`;select.append(option);}
+    if(relevant.some(r=>r.id===old))select.value=old;
+  }
+}
+function fillReference(){const r=state.rois.find(r=>r.id===$('refSelect').value);if(r){$('referenceDose').value=r.dose??'';$('referenceMU').value=r.mu??'';}updatePair();}
+function fillSample(){const r=state.rois.find(r=>r.id===$('sampleSelect').value);if(r)$('sampleMU').value=r.mu??'';updatePair();}
+function pairNow() {
+  const reference=state.rois.find(r=>r.id===$('refSelect').value),sample=state.rois.find(r=>r.id===$('sampleSelect').value);
+  if(!reference||!sample)return null;
+  if(reference.id===sample.id)throw new Error('Choose two different ROIs.');
+  const {points,fit}=calData();
+  const dose=$('referenceDose').value===''?NaN:Number($('referenceDose').value);
+  const refMU=$('referenceMU').value===''?NaN:Number($('referenceMU').value);
+  const sampleMU=$('sampleMU').value===''?NaN:Number($('sampleMU').value);
+  return analyzePair({reference,sample,referenceDose:dose,referenceMU:refMU,sampleMU,points,fit:state.calibration?fit:null,method:$('methodSelect').value});
+}
+function updatePair() {
+  const box=$('pairResult');
+  const refMU=Number($('referenceMU').value),fieldMU=Number($('sampleMU').value),dose=Number($('referenceDose').value);
+  $('pairAssumptions').textContent=`Using ${number(refMU)} MU for the reference (${number(dose,1)} cGy) and ${number(fieldMU)} MU for the field. Change these values if the films received different MU.`;
+  renderProgress();
+  try{
+    const result=pairNow();
+    if(!result){box.className='pair-result empty-result';box.textContent=!state.calibration?'First load or create a calibration file.':!$('refSelect').value?(selectedScan()?.kind==='combined'?'Click the 10×10 reference center in the combined TIFF.':'Open the 10×10 reference TIFF and click its film center.'):(selectedScan()?.kind==='combined'?'Reference stored. Click the cutout center in the combined TIFF.':'Reference stored. Open a cutout TIFF and click its film center.');renderPairCurve();return;}
+    box.className='pair-result';
+    const signal=result.differenceOD>=0?'Darker':'Lighter';
+    if(Number.isFinite(result.outputRatio)){
+      box.innerHTML=`<h4>Output factor · field / 10×10</h4><strong>${result.outputRatio.toFixed(3)}</strong><p>Calculated field dose: ${result.sampleDose.toFixed(1)} cGy · known reference: ${safe($('referenceDose').value)} cGy.</p><p class="signal-values">Raw red PV · field ${number(result.samplePV)} · reference ${number(result.referencePV)} · ΔOD ${result.differenceOD.toFixed(5)}</p><p class="caution">${result.separateScans?'Separate scans assume the same scanner settings and comparable scan response. ':''}From ${safe(state.calibration?.label??'the measured calibration')}; review ROI placement and calibration range before clinical use.</p>`;
+    }else box.innerHTML=`<h4>Red signal</h4><strong>${signal}</strong><p>ΔOD (field − reference): ${result.differenceOD.toFixed(5)}. Load or create a calibration file to display the output factor.</p><p class="signal-values">Raw red PV · field ${number(result.samplePV)} · reference ${number(result.referencePV)}</p>`;
+    renderPairCurve(result);
+  }catch(e){box.className='pair-result empty-result';box.textContent=e.message;renderPairCurve();}
+}
+
+function drawProfiles() {
+  if(!$('profilesPanel').classList.contains('active'))return;
+  const roi=state.rois.find(r=>r.id===$('profileSelect').value),scan=roi&&scanById(roi.scanId),blank=blankPV();
+  if(!scan){const{ctx,width,height}=drawBase($('profileCanvas'));emptyChart(ctx,width,height,'Select a measured film ROI.');return;}
+  // Film labels are often written at the edge; limit the displayed central
+  // profile to ±27 mm so writing does not compress the field-region scale.
+  const h=profile(scan,roi.x,roi.y,'horizontal',blank).filter(p=>Math.abs(p.mm)<=27);
+  const v=profile(scan,roi.x,roi.y,'vertical',blank).filter(p=>Math.abs(p.mm)<=27);
+  drawPlot($('profileCanvas'),[{name:'Horizontal',color:'#047c88',line:true,values:h.map(p=>({x:p.mm,y:p.od}))},{name:'Vertical',color:'#de8a30',line:true,values:v.map(p=>({x:p.mm,y:p.od}))}], 'Position relative to ROI center (mm)',blank?'Red netOD':'Red scanner OD',{verticalZero:true});
+  $('profileNote').textContent=`${roi.label}: red-channel optical profiles through x ${roi.x}, y ${roi.y}. The curves have not been converted to dose; no penumbra width is inferred.`;
+}
+
+function render(){renderCalStatus();renderScanList();renderViewer();renderMeasurements();renderSelections();renderCalibration();updatePair();drawProfiles();}
+function clearSession() {
+  state.scans=[];
+  state.rois=[];
+  state.activeScanId=null;
+  state.selectedRoiId=null;
+  for(const key of ['fileInput','referenceFileInput','fieldFileInput','calibrationScanInput'])$(key).value='';
+  $('refSelect').value='';
+  $('sampleSelect').value='';
+  $('profileSelect').value='';
+  $('roiLabel').value='';
+  $('roiMm').value='5';
+  $('calName').value='';
+  $('methodSelect').value='linear';
+  const pairMU=state.calibration?.defaultMU??400;
+  $('referenceMU').value=pairMU;
+  $('sampleMU').value=pairMU;
+  $('referenceDose').value=Number((pairMU*(state.calibration?.referenceCgyPerMU??1)).toFixed(4));
+  if(!state.calibration)$('blankPV').value='';
+  $('crosshairPos').textContent='Click a film center';
+  setRole('reference');
+  selectTab('paired');
+  render();
+  toast('All scans and ROIs cleared. Calibration remains loaded.');
+}
+function measuredCalibration(){return {format:'film-dosimetry-calibration',version:1,label:'Measured batch · 200–500 cGy',blankRedPV:31390,
+  points:[{doseCgy:200,redPV:25160},{doseCgy:300,redPV:23358},{doseCgy:350,redPV:22433},{doseCgy:400,redPV:21594},{doseCgy:500,redPV:20262}],defaultMU:400,referenceCgyPerMU:1};}
+function loadDemo(){activateCalibration(measuredCalibration());
+  toast('Measured 200–500 cGy calibration loaded and saved in this browser.');
+}
+
+function exportCSV(){
+  if(!state.rois.length)return toast('Measure a film before exporting.',true);
+  const quote=v=>`"${String(v??'').replaceAll('"','""')}"`;
+  const rows=[['scan','label','role','x_px','y_px','roi_mm','red_PV','green_PV','blue_PV','known_cGy','delivered_MU']];
+  for(const r of state.rois)rows.push([scanById(r.scanId)?.name??'Calibration',r.label,r.role,r.x,r.y,r.sizeMm,r.red,r.green,r.blue,r.dose,r.mu]);
+  const {fit}=calData();if(fit){rows.push([]);rows.push(['linear_slope_OD_per_cGy','linear_intercept_OD','R_squared','blank_red_PV']);rows.push([fit.slope,fit.intercept,fit.r2??'',blankPV()]);}
+  try{const result=pairNow();if(result){rows.push([]);rows.push(['paired_reference_red_PV','paired_field_red_PV','delta_OD','field_dose_cGy','dose_per_MU_ratio']);rows.push([result.referencePV,result.samplePV,result.differenceOD,result.sampleDose??'',result.outputRatio??'']);}}catch{}
+  const csv=rows.map(row=>row.map(quote).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='Film_Dosimetry_Measurements.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$('fileInput').addEventListener('change',e=>loadFiles([...e.target.files],'combined'));
+$('referenceFileInput').addEventListener('change',e=>loadFiles([...e.target.files],'reference'));
+$('fieldFileInput').addEventListener('change',e=>loadFiles([...e.target.files],'field'));
+$('calibrationScanInput').addEventListener('change',e=>loadFiles([...e.target.files],'calibration'));
+$('calFileInput').addEventListener('change',e=>{if(e.target.files?.[0])loadCalibrationFile(e.target.files[0]);});
+$('scanCanvas').addEventListener('click',addROI);
+$('blankPV').addEventListener('input',render);
+$('refSelect').addEventListener('change',fillReference);$('sampleSelect').addEventListener('change',fillSample);
+['referenceDose','referenceMU','sampleMU','methodSelect'].forEach(key=>$(key).addEventListener('input',updatePair));
+$('profileSelect').addEventListener('change',drawProfiles);
+$('demoBtn').addEventListener('click',loadDemo);$('saveCalBtn').addEventListener('click',saveCalibrationFile);
+$('downloadExampleBtn').addEventListener('click',()=>saveCalibrationToDisk(measuredCalibration()));
+$('createCalBtn').addEventListener('click',createCalibrationFile);
+$('removeCalBtn').addEventListener('click',removeCalibration);
+$('exportBtn').addEventListener('click',exportCSV);
+$('markReferenceBtn').addEventListener('click',()=>setRole('reference'));
+$('markFieldBtn').addEventListener('click',()=>setRole('field'));
+$('roiRole').addEventListener('change',e=>setRole(e.target.value));
+$('clearBtn').addEventListener('click',clearSession);
+document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>selectTab(button.dataset.tab)));
+window.addEventListener('resize',()=>{renderCalibration();renderPairCurve((()=>{try{return pairNow();}catch{return null;}})());drawProfiles();});
+try {
+  const saved=localStorage.getItem(CAL_STORAGE_KEY);
+  if(saved) activateCalibration(JSON.parse(saved),false);
+} catch {
+  state.calibration=null;
+  try{localStorage.removeItem(CAL_STORAGE_KEY);}catch{}
+}
+render();
+
+</script>
+</body>
+</html>

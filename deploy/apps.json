@@ -1,0 +1,11 @@
+{
+  "apps": [
+    {"slug": "aa-rert-merge", "repository": "cabshm/AA-ReRT-Merge", "branch": "main", "source_subdir": "."},
+    {"slug": "varian-collision-explorer", "repository": "cabshm/Varian-Collision-Explorer", "branch": "main", "source_subdir": "."},
+    {"slug": "eqd2-calculator", "repository": "cabshm/EQD2-Calculator", "branch": "main", "source_subdir": "."},
+    {"slug": "from-eqd2-to-d", "repository": "cabshm/from-EQD2-to-D", "branch": "main", "source_subdir": "."},
+    {"slug": "eqd2-calcs", "repository": "cabshm/EQD2-Calcs", "branch": "main", "source_subdir": "."},
+    {"slug": "dvh-constraints", "repository": "cabshm/DVHConstraints25tables", "branch": "main", "source_subdir": "."},
+    {"slug": "timmerman-constraints", "repository": "cabshm/TimmermanConstraintsCC", "branch": "main", "source_subdir": "."}
+  ]
+}

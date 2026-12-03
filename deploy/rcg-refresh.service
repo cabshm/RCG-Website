@@ -1,0 +1,19 @@
+[Unit]
+Description=Update RCG website and browser tools from GitHub
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=rcg
+Group=rcg
+ExecStart=/bin/bash /srv/rcg/source/deploy/refresh.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/rcg
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
