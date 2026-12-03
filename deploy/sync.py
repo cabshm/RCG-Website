@@ -123,6 +123,9 @@ def publish(base: Path, manifest: Path, no_fetch: bool) -> None:
 
     staging = Path(tempfile.mkdtemp(prefix=".rcg-stage-", dir=str(releases)))
     try:
+        # mkdtemp creates a 0700 directory. Nginx runs as www-data and must
+        # traverse the published release through the current symlink.
+        staging.chmod(0o755)
         copy_web_files(SITE_ROOT / "site", staging)
         for app in apps:
             origin = cache / app["slug"] / app["source_subdir"]
