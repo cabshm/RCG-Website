@@ -3,6 +3,7 @@
 A lightweight landing page and eight browser tools. The website and Film
 Dosimetry Lab live in this repository. Seven other apps are copied from the
 `cabshm` GitHub repositories named in [`deploy/apps.json`](deploy/apps.json).
+The public site is [rcgphysics.com](https://rcgphysics.com/).
 
 This is a **new, separate website and domain**. `rcgphysics.com` was registered
 at Porkbun on December 2, 2026 (Arizona time), with a displayed expiration of
@@ -120,11 +121,9 @@ Work through the steps one at a time.
    [Certbot's Nginx instructions](https://certbot.eff.org/instructions?ws=nginx&os=snap):
 
    ```bash
-   snap install core
-   snap refresh core
    snap install --classic certbot
-   ln -s /snap/bin/certbot /usr/bin/certbot
-   certbot --nginx -d rcgphysics.com -d www.rcgphysics.com
+   ln -s /snap/bin/certbot /usr/local/bin/certbot
+   certbot --nginx -d rcgphysics.com -d www.rcgphysics.com --redirect
    certbot renew --dry-run
    ```
 
