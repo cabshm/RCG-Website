@@ -7,7 +7,7 @@
   <meta name="description" content="Medical physics resources for radiation oncology, including dose calculations, dose constraints, reirradiation reports, and film dosimetry.">
   <title>RCG Physics | Medical Physics Tools</title>
   <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
-  <link rel="stylesheet" href="/assets/site.css?v=2">
+  <link rel="stylesheet" href="/assets/site.css?v=3">
   <script src="/assets/site.js" defer></script>
 </head>
 <body>
@@ -46,34 +46,29 @@
       </div>
       <div class="tools-grid" id="tool-list">
         <article class="tool-card" data-category="dose">
-          <div class="card-top"><span class="tool-symbol symbol-table" aria-hidden="true">▦</span><span class="status">BROWSER TOOL</span></div>
+          <div class="card-top"><span class="tool-symbol symbol-table" aria-hidden="true">▦</span><a href="/apps/dvh-constraints/" aria-label="Launch ASTRO DVH Constraints Consensus 2026">Launch tool <span aria-hidden="true">↗</span></a></div>
           <div><p class="card-category">REFERENCE / CONSTRAINTS</p><h3>ASTRO DVH Constraints Consensus 2026</h3><p>Browse the 25 DVH tables from the PRO reference collection.</p></div>
-          <div class="card-bottom"><a href="/apps/dvh-constraints/">Launch tool <span aria-hidden="true">↗</span></a><small>From DVHConstraints25tables</small></div>
         </article>
         <article class="tool-card" data-category="dose">
-          <div class="card-top"><span class="tool-symbol symbol-table" aria-hidden="true">▤</span><span class="status">BROWSER TOOL</span></div>
+          <div class="card-top"><span class="tool-symbol symbol-table" aria-hidden="true">▤</span><a href="/apps/timmerman-constraints/" aria-label="Launch Timmerman Constraints">Launch tool <span aria-hidden="true">↗</span></a></div>
           <div><p class="card-category">REFERENCE / CONSTRAINTS</p><h3>Timmerman Constraints</h3><p>Look up organ-at-risk constraints by fractionation and structure; copy or export the relevant rows.</p></div>
-          <div class="card-bottom"><a href="/apps/timmerman-constraints/">Launch tool <span aria-hidden="true">↗</span></a><small>From TimmermanConstraintsCC</small></div>
         </article>
         <article class="tool-card" data-category="dose">
-          <div class="card-top"><span class="tool-symbol symbol-dose" aria-hidden="true">Σ</span><span class="status">BROWSER TOOL</span></div>
+          <div class="card-top"><span class="tool-symbol symbol-dose" aria-hidden="true">Σ</span><a href="/apps/eqd2-converter/" aria-label="Launch EQD2 Converter">Launch tool <span aria-hidden="true">↗</span></a></div>
           <div><p class="card-category">DOSE / CONVERSION</p><h3>EQD2 Converter</h3><p>Convert physical dose to EQD2 or EQD2 to physical dose using the selected fractionation and α/β ratio.</p></div>
-          <div class="card-bottom"><a href="/apps/eqd2-converter/">Launch tool <span aria-hidden="true">↗</span></a></div>
         </article>
         <article class="tool-card" data-category="dose">
-          <div class="card-top"><span class="tool-symbol symbol-dose" aria-hidden="true">∑</span><span class="status">BROWSER TOOL</span></div>
+          <div class="card-top"><span class="tool-symbol symbol-dose" aria-hidden="true">∑</span><a href="/apps/eqd2-calcs/" aria-label="Launch Reirradiation EQD2 Reserve Calculator">Launch tool <span aria-hidden="true">↗</span></a></div>
           <div><p class="card-category">REIRRADIATION / EQD2</p><h3>Reirradiation EQD2 Reserve Calculator</h3><p>Estimate the remaining EQD2 D0.1cc reserve for an organ at risk using two treatment courses and an editable Time Recovery Factor.</p></div>
-          <div class="card-bottom"><a href="/apps/eqd2-calcs/">Launch tool <span aria-hidden="true">↗</span></a></div>
         </article>
         <article class="tool-card featured" data-category="measurement">
-          <div class="card-top"><span class="tool-symbol symbol-film" aria-hidden="true"><i></i><i></i><i></i></span><span class="status">BROWSER TOOL</span></div>
+          <div class="card-top"><span class="tool-symbol symbol-film" aria-hidden="true"><i></i><i></i><i></i></span><a href="/apps/film-dosimetry/" aria-label="Launch Film Dosimetry Lab">Launch tool <span aria-hidden="true">↗</span></a></div>
           <div><p class="card-category">MEASUREMENT / ELECTRON FILM</p><h3>Film Dosimetry Lab</h3><p>Load 48-bit TIFF scans, measure calibration and paired fields, inspect optical profiles, and calculate output factors.</p></div>
-          <div class="card-bottom"><a href="/apps/film-dosimetry/">Launch tool <span aria-hidden="true">↗</span></a><small>Scans stay in your browser</small></div>
+          <small class="card-note">Scans stay in your browser</small>
         </article>
         <article class="tool-card" data-category="rert">
-          <div class="card-top"><span class="tool-symbol symbol-merge" aria-hidden="true">⌁</span><span class="status">BROWSER TOOL</span></div>
+          <div class="card-top"><span class="tool-symbol symbol-merge" aria-hidden="true">⌁</span><a href="/apps/aa-rert-merge/" aria-label="Launch AA-ReRT Merge">Launch tool <span aria-hidden="true">↗</span></a></div>
           <div><p class="card-category">REIRRADIATION / REPORTS</p><h3>AA-ReRT Merge</h3><p>Create merged reports for retreatments.</p></div>
-          <div class="card-bottom"><a href="/apps/aa-rert-merge/">Launch tool <span aria-hidden="true">↗</span></a><small>From AA-ReRT-Merge</small></div>
         </article>
       </div>
     </section>
