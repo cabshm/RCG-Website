@@ -39,12 +39,12 @@ h1 em{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:
 .button-light:hover{background:#d5f8e9}
 .text-link{font-weight:650;font-size:.88rem;text-decoration:none;color:#e0f4ed}
 .text-link span{margin-left:5px;font-size:1.07rem}
-.hero-caption{color:#91acb4;font-size:.75rem;margin:28px 0 0}
+.hero-caption{color:#d8eff0;font-size:.75rem;margin:28px 0 0}
 .hero-figure{border:1px solid #8dc2bc4a;background:#102c3dba;border-radius:15px;box-shadow:0 30px 75px #06141d66,inset 0 0 40px #42727714;overflow:hidden}
 .figure-header,.figure-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#9bc5c6;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.66rem;letter-spacing:.12em;padding:20px 22px}
 .figure-header{border-bottom:1px solid #739caa33}
 .figure-header i{display:inline-block;width:6px;height:6px;margin:0 3px 1px;background:#66d6ba;border-radius:50%}
-.hero-figure svg{width:100%;height:auto;display:block}
+.hero-figure img{width:100%;height:auto;display:block}
 .figure-footer{border-top:1px solid #739caa33;text-transform:uppercase}
 .figure-bars{display:flex;align-items:end;gap:3px;height:20px}
 .figure-bars i{width:3px;height:8px;background:#69cdb7;border-radius:5px}
@@ -97,7 +97,7 @@ h2{font-size:clamp(2.05rem,3.3vw,3.1rem);font-weight:620;line-height:1.15;margin
 .about-mark span{color:#2eb09b}
 .about-card .eyebrow{margin-bottom:10px}
 .about-card h2{font-size:2rem;margin-bottom:13px}
-.about-card p:last-child{max-width:590px;margin:0;color:#587078;font-size:.88rem;line-height:1.72}
+.about-card p:not(.eyebrow){max-width:590px;margin:0 0 .75rem;color:#587078;font-size:.88rem;line-height:1.72}
 .button-dark{background:#174f57;color:#fff;padding:14px 18px}
 .button-dark:hover{background:#226b70}
 .site-footer{background:#0b1e2b;color:#a5c1c5}
@@ -109,3 +109,5 @@ h2{font-size:clamp(2.05rem,3.3vw,3.1rem);font-weight:620;line-height:1.15;margin
 @media(max-width:850px){.topline span:last-child{display:none}.hero-inner{grid-template-columns:1fr;padding-top:54px}.hero-copy{max-width:680px}.hero-figure{max-width:620px}.section-heading{grid-template-columns:1fr;gap:17px}.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.approach-inner{grid-template-columns:1fr;gap:40px}.approach-steps{max-width:720px}.hero-bottom{flex-wrap:wrap;justify-content:flex-start;column-gap:36px}}
 @media(max-width:580px){.topline{padding:0 20px}.header-inner{padding:0 20px;min-height:74px}.identity small{font-size:.6rem}.site-header nav{margin-left:auto}.site-header nav a{display:none}.site-header nav a:first-child{display:inline;font-size:.78rem}.hero-inner,.section-wrap{padding-left:20px;padding-right:20px}.hero-inner{padding-top:48px;padding-bottom:34px;min-height:0}.eyebrow{font-size:.63rem;letter-spacing:.14em}.hero h1{font-size:clamp(2.55rem,10vw,3.25rem)}.hero-lead{font-size:.96rem}.hero-actions{gap:18px}.hero-caption{font-size:.73rem}.figure-header,.figure-footer{padding:14px;font-size:.54rem}.hero-bottom{padding:18px 20px;gap:14px 20px;font-size:.57rem}.software-section{padding-top:62px;padding-bottom:70px}.section-heading{margin-bottom:24px}.section-heading>p{font-size:.9rem}.filter-bar{flex-wrap:nowrap;overflow:auto;padding:2px 0 8px;margin-bottom:14px}.filter{white-space:nowrap;flex:none}.tools-grid{grid-template-columns:1fr;gap:12px}.tool-card{min-height:245px}.approach-inner{padding-top:65px;padding-bottom:68px}.approach-steps{grid-template-columns:1fr;gap:23px}.approach-steps h3{margin:11px 0 5px}.about-section{padding-top:55px;padding-bottom:65px}.about-card{padding:29px 25px;display:block}.about-mark{width:75px;height:75px;font-size:1.1rem;margin-bottom:22px;box-shadow:inset 0 0 0 7px #e1eeea,inset 0 0 0 8px #b0cfc9}.about-card h2{font-size:1.8rem}.about-card>.button{margin-top:24px}.footer-inner{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding-top:27px;padding-bottom:27px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.tool-card{transition:none}}
+
+.about-card p:last-child{margin-bottom:0}
