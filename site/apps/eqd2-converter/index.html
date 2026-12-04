@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EQD2 Converter | RCG Physics</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #b91c1c;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning-bg: #fff7ed;
+      --warning-border: #fed7aa;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1680px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 2.2vw, 2rem);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 16px;
+      font-size: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 3px solid rgba(37, 99, 235, 0.18);
+      border-color: var(--primary);
+    }
+
+    .hint {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .secondary:hover {
+      background: #d1d5db;
+    }
+
+    .result-box {
+      border: 1px solid var(--success-border);
+      background: var(--success-bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .result-row:last-child {
+      border-bottom: 0;
+    }
+
+    .result-label {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .result-value {
+      text-align: right;
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .message.error {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+    }
+
+    .formula {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.95rem;
+      color: #111827;
+    }
+
+    .warning {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: #7c2d12;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.92rem;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      padding: 8px 6px;
+    }
+
+    th {
+      color: var(--muted);
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .converter {
+      min-width: 0;
+      container-type: inline-size;
+    }
+
+    @media (max-width: 900px) {
+      .page { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @container (max-width: 550px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="converter" id="forward-converter" aria-labelledby="forward-heading">
+      <header>
+        <h1 id="forward-heading">Physical Dose to EQD2 Converter</h1>
+        <p class="subtitle">Convert physical dose to BED and EQD2 using the linear-quadratic model.</p>
+      </header>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Inputs</h3>
+
+          <div id="forward-message" class="message"></div>
+
+          <div class="field">
+            <label for="forward-totalDose">Total physical dose (Gy)</label>
+            <input id="forward-totalDose" type="number" step="0.01" min="0" value="60" />
+            <span class="hint">Total prescribed or delivered physical dose.</span>
+          </div>
+
+          <div class="field">
+            <label for="forward-fractions">Number of fractions</label>
+            <input id="forward-fractions" type="number" step="1" min="1" value="30" />
+            <span class="hint">Must be a positive whole number.</span>
+          </div>
+
+          <div class="field">
+            <label for="forward-alphaBeta">α/β ratio (Gy)</label>
+            <input id="forward-alphaBeta" type="number" step="0.01" min="0.01" value="10" />
+            <span class="hint">Common examples: tumor 10 Gy, late-responding tissue 3 Gy.</span>
+          </div>
+
+          <div class="field">
+            <label for="forward-rounding">Decimal places</label>
+            <select id="forward-rounding">
+              <option value="1">1 decimal</option>
+              <option value="2" selected>2 decimals</option>
+              <option value="3">3 decimals</option>
+            </select>
+          </div>
+
+          <div class="button-row">
+            <button class="primary" type="button" data-action="calculateEqd2">Calculate</button>
+            <button class="secondary" type="button" data-action="resetForm">Reset</button>
+            <button class="secondary" type="button" data-action="copyResults">Copy results</button>
+          </div>
+
+          <div class="warning">
+            For educational and calculation support only. Verify all clinical calculations independently before patient care use.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Results</h3>
+
+          <div class="result-box">
+            <div class="result-row">
+              <span class="result-label">Dose per fraction</span>
+              <span id="forward-dosePerFraction" class="result-value">2.00 Gy/fx</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">BED</span>
+              <span id="forward-bed" class="result-value">72.00 Gy</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">EQD2</span>
+              <span id="forward-eqd2" class="result-value">60.00 Gy</span>
+            </div>
+          </div>
+
+          <p class="small" id="forward-copyStatus"></p>
+
+          <h3>Formula</h3>
+          <div class="formula">
+d = D / n<br />
+BED = D × (1 + d / α/β)<br />
+EQD2 = BED / (1 + 2 / α/β)<br /><br />
+Equivalent:<br />
+EQD2 = D × (d + α/β) / (2 + α/β)
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 18px;">
+        <h3>Reference examples</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Total dose</th>
+              <th>Fractions</th>
+              <th>Dose/fx</th>
+              <th>α/β</th>
+              <th>BED</th>
+              <th>EQD2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>60 Gy</td>
+              <td>30</td>
+              <td>2.00 Gy</td>
+              <td>10 Gy</td>
+              <td>72.00 Gy</td>
+              <td>60.00 Gy</td>
+            </tr>
+            <tr>
+              <td>30 Gy</td>
+              <td>5</td>
+              <td>6.00 Gy</td>
+              <td>10 Gy</td>
+              <td>48.00 Gy</td>
+              <td>40.00 Gy</td>
+            </tr>
+            <tr>
+              <td>20 Gy</td>
+              <td>5</td>
+              <td>4.00 Gy</td>
+              <td>3 Gy</td>
+              <td>46.67 Gy</td>
+              <td>28.00 Gy</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        Physical Dose to EQD2 Converter — single-file HTML app for local use or GitHub Pages.
+      </footer>
+    </section>
+    <section class="converter" id="inverse-converter" aria-labelledby="inverse-heading">
+      <header>
+        <h1 id="inverse-heading">EQD2 to Physical Dose Converter</h1>
+        <p class="subtitle">Convert EQD2 to physical dose using the linear-quadratic model.</p>
+      </header>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Inputs</h3>
+
+          <div id="inverse-message" class="message"></div>
+
+          <div class="field">
+            <label for="inverse-eqd2">EQD2 dose (Gy)</label>
+            <input id="inverse-eqd2" type="number" step="0.01" min="0" value="60" />
+            <span class="hint">Equivalent dose in 2 Gy fractions.</span>
+          </div>
+
+          <div class="field">
+            <label for="inverse-alphaBeta">α/β ratio (Gy)</label>
+            <input id="inverse-alphaBeta" type="number" step="0.01" min="0.01" value="10" />
+            <span class="hint">Common examples: tumor 10 Gy, late-responding tissue 3 Gy.</span>
+          </div>
+
+          <div class="field">
+            <label for="inverse-fractions">Number of fractions</label>
+            <input id="inverse-fractions" type="number" step="1" min="1" value="30" />
+            <span class="hint">Must be a positive whole number.</span>
+          </div>
+
+          <div class="field">
+            <label for="inverse-rounding">Decimal places</label>
+            <select id="inverse-rounding">
+              <option value="1">1 decimal</option>
+              <option value="2" selected>2 decimals</option>
+              <option value="3">3 decimals</option>
+            </select>
+          </div>
+
+          <div class="button-row">
+            <button class="primary" type="button" data-action="calculateDose">Calculate</button>
+            <button class="secondary" type="button" data-action="resetForm">Reset</button>
+            <button class="secondary" type="button" data-action="copyResults">Copy results</button>
+          </div>
+
+          <div class="warning">
+            For educational and calculation support only. Verify all clinical calculations independently before patient care use.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Results</h3>
+
+          <div class="result-box">
+            <div class="result-row">
+              <span class="result-label">Dose per fraction</span>
+              <span id="inverse-dosePerFraction" class="result-value">2.00 Gy/fx</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Total physical dose</span>
+              <span id="inverse-totalDose" class="result-value">60.00 Gy</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">BED</span>
+              <span id="inverse-bed" class="result-value">72.00 Gy</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Check EQD2</span>
+              <span id="inverse-eqd2Check" class="result-value">60.00 Gy</span>
+            </div>
+          </div>
+
+          <p class="small" id="inverse-copyStatus"></p>
+
+          <h3>Formula</h3>
+          <div class="formula">
+EQD2 = D × (d + α/β) / (2 + α/β)<br />
+D = n × d<br /><br />
+Solve for d:<br />
+d = [-α/β + √((α/β)² + 4 × EQD2 × (2 + α/β) / n)] / 2
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 18px;">
+        <h3>Reference examples</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>EQD2</th>
+              <th>α/β</th>
+              <th>Fractions</th>
+              <th>Dose/fx</th>
+              <th>Total physical dose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>60 Gy</td>
+              <td>10 Gy</td>
+              <td>30</td>
+              <td>2.00 Gy</td>
+              <td>60.00 Gy</td>
+            </tr>
+            <tr>
+              <td>45 Gy</td>
+              <td>3 Gy</td>
+              <td>25</td>
+              <td>1.86 Gy</td>
+              <td>46.49 Gy</td>
+            </tr>
+            <tr>
+              <td>50 Gy</td>
+              <td>10 Gy</td>
+              <td>5</td>
+              <td>6.00 Gy</td>
+              <td>30.00 Gy</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        EQD2 to Physical Dose Converter — single-file HTML app for local use or GitHub Pages.
+      </footer>
+    </section>
+  </main>
+  <script>
+  {
+    const panel = document.getElementById('forward-converter');
+    const getField = id => document.getElementById('forward-' + id);
+
+    function getNumber(id) {
+      return Number(getField(id).value);
+    }
+
+    function setText(id, value) {
+      getField(id).textContent = value;
+    }
+
+    function showError(text) {
+      const message = getField('message');
+      message.textContent = text;
+      message.className = 'message error';
+    }
+
+    function clearError() {
+      const message = getField('message');
+      message.textContent = '';
+      message.className = 'message';
+    }
+
+    function format(value, decimals) {
+      return Number(value).toFixed(decimals);
+    }
+
+    function calculateEqd2() {
+      clearError();
+      setText('copyStatus', '');
+
+      const totalDose = getNumber('totalDose');
+      const fractions = getNumber('fractions');
+      const alphaBeta = getNumber('alphaBeta');
+      const decimals = Number(getField('rounding').value);
+
+      if (!Number.isFinite(totalDose) || totalDose <= 0) {
+        showError('Please enter a total physical dose greater than 0 Gy.');
+        return;
+      }
+
+      if (!Number.isFinite(fractions) || fractions <= 0 || !Number.isInteger(fractions)) {
+        showError('Please enter a positive whole number of fractions.');
+        return;
+      }
+
+      if (!Number.isFinite(alphaBeta) || alphaBeta <= 0) {
+        showError('Please enter an α/β ratio greater than 0 Gy.');
+        return;
+      }
+
+      const dosePerFraction = totalDose / fractions;
+      const bed = totalDose * (1 + dosePerFraction / alphaBeta);
+      const eqd2 = bed / (1 + 2 / alphaBeta);
+
+      setText('dosePerFraction', `${format(dosePerFraction, decimals)} Gy/fx`);
+      setText('bed', `${format(bed, decimals)} Gy`);
+      setText('eqd2', `${format(eqd2, decimals)} Gy`);
+    }
+
+    function resetForm() {
+      getField('totalDose').value = 60;
+      getField('fractions').value = 30;
+      getField('alphaBeta').value = 10;
+      getField('rounding').value = 2;
+      clearError();
+      setText('copyStatus', '');
+      calculateEqd2();
+    }
+
+    async function copyResults() {
+      const text = [
+        'Physical Dose to EQD2 Converter',
+        `Total physical dose: ${getField('totalDose').value} Gy`,
+        `Fractions: ${getField('fractions').value}`,
+        `Alpha/Beta: ${getField('alphaBeta').value} Gy`,
+        `Dose per fraction: ${getField('dosePerFraction').textContent}`,
+        `BED: ${getField('bed').textContent}`,
+        `EQD2: ${getField('eqd2').textContent}`
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        setText('copyStatus', 'Results copied to clipboard.');
+      } catch (error) {
+        setText('copyStatus', 'Copy failed. You can manually select and copy the results.');
+      }
+    }
+
+    panel.querySelectorAll('input, select').forEach(element => {
+      element.addEventListener('input', calculateEqd2);
+      element.addEventListener('change', calculateEqd2);
+    });
+
+    calculateEqd2();
+
+    panel.querySelector('[data-action="calculateEqd2"]').addEventListener('click', calculateEqd2);
+    panel.querySelector('[data-action="resetForm"]').addEventListener('click', resetForm);
+    panel.querySelector('[data-action="copyResults"]').addEventListener('click', copyResults);
+  }
+
+  {
+    const panel = document.getElementById('inverse-converter');
+    const getField = id => document.getElementById('inverse-' + id);
+
+    function getNumber(id) {
+      return Number(getField(id).value);
+    }
+
+    function setText(id, value) {
+      getField(id).textContent = value;
+    }
+
+    function showError(text) {
+      const message = getField('message');
+      message.textContent = text;
+      message.className = 'message error';
+    }
+
+    function clearError() {
+      const message = getField('message');
+      message.textContent = '';
+      message.className = 'message';
+    }
+
+    function format(value, decimals) {
+      return Number(value).toFixed(decimals);
+    }
+
+    function calculateDose() {
+      clearError();
+      setText('copyStatus', '');
+
+      const eqd2 = getNumber('eqd2');
+      const alphaBeta = getNumber('alphaBeta');
+      const fractions = getNumber('fractions');
+      const decimals = Number(getField('rounding').value);
+
+      if (!Number.isFinite(eqd2) || eqd2 <= 0) {
+        showError('Please enter an EQD2 dose greater than 0 Gy.');
+        return;
+      }
+
+      if (!Number.isFinite(alphaBeta) || alphaBeta <= 0) {
+        showError('Please enter an α/β ratio greater than 0 Gy.');
+        return;
+      }
+
+      if (!Number.isFinite(fractions) || fractions <= 0 || !Number.isInteger(fractions)) {
+        showError('Please enter a positive whole number of fractions.');
+        return;
+      }
+
+      // Inverse EQD2 derivation:
+      // EQD2 = n*d*(d + alphaBeta) / (2 + alphaBeta)
+      // d^2 + alphaBeta*d - [EQD2*(2 + alphaBeta)/n] = 0
+      const c = eqd2 * (2 + alphaBeta) / fractions;
+      const discriminant = alphaBeta * alphaBeta + 4 * c;
+      const dosePerFraction = (-alphaBeta + Math.sqrt(discriminant)) / 2;
+      const totalDose = dosePerFraction * fractions;
+      const bed = totalDose * (1 + dosePerFraction / alphaBeta);
+      const eqd2Check = bed / (1 + 2 / alphaBeta);
+
+      setText('dosePerFraction', `${format(dosePerFraction, decimals)} Gy/fx`);
+      setText('totalDose', `${format(totalDose, decimals)} Gy`);
+      setText('bed', `${format(bed, decimals)} Gy`);
+      setText('eqd2Check', `${format(eqd2Check, decimals)} Gy`);
+    }
+
+    function resetForm() {
+      getField('eqd2').value = 60;
+      getField('alphaBeta').value = 10;
+      getField('fractions').value = 30;
+      getField('rounding').value = 2;
+      clearError();
+      setText('copyStatus', '');
+      calculateDose();
+    }
+
+    async function copyResults() {
+      const text = [
+        'EQD2 to Physical Dose Converter',
+        `EQD2: ${getField('eqd2').value} Gy`,
+        `Alpha/Beta: ${getField('alphaBeta').value} Gy`,
+        `Fractions: ${getField('fractions').value}`,
+        `Dose per fraction: ${getField('dosePerFraction').textContent}`,
+        `Total physical dose: ${getField('totalDose').textContent}`,
+        `BED: ${getField('bed').textContent}`,
+        `Check EQD2: ${getField('eqd2Check').textContent}`
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        setText('copyStatus', 'Results copied to clipboard.');
+      } catch (error) {
+        setText('copyStatus', 'Copy failed. You can manually select and copy the results.');
+      }
+    }
+
+    panel.querySelectorAll('input, select').forEach(element => {
+      element.addEventListener('input', calculateDose);
+      element.addEventListener('change', calculateDose);
+    });
+
+    calculateDose();
+
+    panel.querySelector('[data-action="calculateDose"]').addEventListener('click', calculateDose);
+    panel.querySelector('[data-action="resetForm"]').addEventListener('click', resetForm);
+    panel.querySelector('[data-action="copyResults"]').addEventListener('click', copyResults);
+  }
+  </script>
+</body>
+</html>
