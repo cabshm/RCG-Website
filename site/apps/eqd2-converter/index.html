@@ -241,6 +241,7 @@
       font-size: 0.85rem;
     }
 
+    .converter-actions { max-width: 1680px; margin: 0 auto; padding: 12px 18px 0; text-align: right; }
     .converter {
       min-width: 0;
       container-type: inline-size;
@@ -256,6 +257,7 @@
   </style>
 </head>
 <body>
+  <div class="converter-actions"><button id="clearAll" type="button" class="secondary">Clear All</button></div>
   <main class="page">
     <section class="converter" id="forward-converter" aria-labelledby="forward-heading">
       <header>
@@ -540,9 +542,27 @@ d = [-α/β + √((α/β)² + 4 × EQD2 × (2 + α/β) / n)] / 2
       return Number(value).toFixed(decimals);
     }
 
+    function clearAll() {
+      for (const id of ['totalDose', 'fractions', 'alphaBeta']) {
+        getField(id).value = '';
+      }
+      getField('rounding').value = '2';
+      calculateEqd2();
+    }
+
+    document.getElementById('clearAll').addEventListener('click', clearAll);
+
     function calculateEqd2() {
       clearError();
       setText('copyStatus', '');
+      for (const id of ['dosePerFraction', 'bed', 'eqd2']) {
+        setText(id, '—');
+      }
+      const copyButton = panel.querySelector('[data-action="copyResults"]');
+      copyButton.disabled = true;
+      if (['totalDose', 'fractions', 'alphaBeta'].some(id => getField(id).value === '')) {
+        return;
+      }
 
       const totalDose = getNumber('totalDose');
       const fractions = getNumber('fractions');
@@ -571,6 +591,7 @@ d = [-α/β + √((α/β)² + 4 × EQD2 × (2 + α/β) / n)] / 2
       setText('dosePerFraction', `${format(dosePerFraction, decimals)} Gy/fx`);
       setText('bed', `${format(bed, decimals)} Gy`);
       setText('eqd2', `${format(eqd2, decimals)} Gy`);
+      copyButton.disabled = false;
     }
 
     function resetForm() {
@@ -642,9 +663,27 @@ d = [-α/β + √((α/β)² + 4 × EQD2 × (2 + α/β) / n)] / 2
       return Number(value).toFixed(decimals);
     }
 
+    function clearAll() {
+      for (const id of ['eqd2', 'fractions', 'alphaBeta']) {
+        getField(id).value = '';
+      }
+      getField('rounding').value = '2';
+      calculateDose();
+    }
+
+    document.getElementById('clearAll').addEventListener('click', clearAll);
+
     function calculateDose() {
       clearError();
       setText('copyStatus', '');
+      for (const id of ['dosePerFraction', 'totalDose', 'bed', 'eqd2Check']) {
+        setText(id, '—');
+      }
+      const copyButton = panel.querySelector('[data-action="copyResults"]');
+      copyButton.disabled = true;
+      if (['eqd2', 'fractions', 'alphaBeta'].some(id => getField(id).value === '')) {
+        return;
+      }
 
       const eqd2 = getNumber('eqd2');
       const alphaBeta = getNumber('alphaBeta');
@@ -680,6 +719,7 @@ d = [-α/β + √((α/β)² + 4 × EQD2 × (2 + α/β) / n)] / 2
       setText('totalDose', `${format(totalDose, decimals)} Gy`);
       setText('bed', `${format(bed, decimals)} Gy`);
       setText('eqd2Check', `${format(eqd2Check, decimals)} Gy`);
+      copyButton.disabled = false;
     }
 
     function resetForm() {
