@@ -60,6 +60,40 @@ export function photonKq(pdd10x) {
   return 0.9468 + 2.607e-3 * q - 2.852e-5 * q * q;
 }
 
+/** Average three charge entries, excluding entries explicitly entered as zero. */
+export function averageChargeReadings(values, label) {
+  if (!Array.isArray(values) || values.length !== 3) {
+    throw new Error(`${label} requires three entries; use 0 to omit a reading.`);
+  }
+  const parsed = values.map((value, index) => {
+    const reading = finite(value, `${label} reading ${index + 1}`);
+    if (reading < 0 || reading >= 10000) {
+      throw new Error(`${label} reading ${index + 1} must be between 0 and 10000 nC.`);
+    }
+    return reading;
+  });
+  const included = parsed.filter(reading => reading > 0);
+  if (!included.length) throw new Error(`Enter at least one nonzero ${label} reading.`);
+  return { average: included.reduce((sum, reading) => sum + reading, 0) / included.length,
+    included: included.length, values: parsed };
+}
+
+/** Use the three-entry averages in the photon calculation and retain all entries for review. */
+export function calculatePhotonFromReadings(input, today = new Date()) {
+  if (!input || typeof input !== 'object') throw new Error('Enter measurement data.');
+  const readings = {
+    normal: averageChargeReadings([input.rawNc, input.rawNc2, input.rawNc3], 'Normal-voltage'),
+    opposite: averageChargeReadings([input.oppositeNc, input.oppositeNc2, input.oppositeNc3], 'Opposite-polarity'),
+    low: averageChargeReadings([input.lowNc, input.lowNc2, input.lowNc3], 'Low-voltage'),
+  };
+  const result = calculatePhoton({ ...input,
+    rawNc: readings.normal.average,
+    oppositeNc: readings.opposite.average,
+    lowNc: readings.low.average,
+  }, today);
+  return { ...result, readings };
+}
+
 /** Calculate 10 cm absorbed dose in water for a measured photon beam. */
 export function calculatePhoton(input, today = new Date()) {
   if (!input || typeof input !== 'object') throw new Error('Enter measurement data.');

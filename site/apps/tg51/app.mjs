@@ -1,4 +1,4 @@
-import { calculatePhoton, CHAMBER_PROFILE } from './calculator.mjs';
+import { averageChargeReadings, calculatePhotonFromReadings, CHAMBER_PROFILE } from './calculator.mjs';
 
 const form = document.querySelector('#tg51-form');
 const $ = id => document.getElementById(id);
@@ -6,10 +6,17 @@ const PROFILE_KEY = 'rcg_tg51_snc600c_certificate_v2';
 const PROFILE_FIELDS = ['serial', 'calibrationLab', 'ndwGyPerC', 'recalibrationDue', 'certificateVoltage', 'polarityMode'];
 const FIELD_IDS = [
   'serial', 'calibrationLab', 'ndwGyPerC', 'recalibrationDue', 'certificateVoltage', 'polarityMode', 'beam', 'fff',
-  'pdd10x', 'foilConfirmed', 'rawNc', 'oppositeNc', 'measurementVoltage', 'lowVoltage',
-  'lowNc', 'mu', 'temperatureC', 'pressure', 'pressureUnit', 'pelec', 'pleak', 'prp',
+  'pdd10x', 'foilConfirmed', 'rawNc', 'rawNc2', 'rawNc3', 'oppositeNc', 'oppositeNc2', 'oppositeNc3',
+  'measurementVoltage', 'lowVoltage', 'lowNc', 'lowNc2', 'lowNc3', 'mu', 'temperatureC',
+  'pressure', 'pressureUnit', 'pelec', 'pleak', 'prp',
   'clinicalPdd', 'sameSsd',
 ];
+const READING_GROUPS = [
+  { ids: ['rawNc', 'rawNc2', 'rawNc3'], output: 'rawAverage', label: 'Normal-voltage' },
+  { ids: ['oppositeNc', 'oppositeNc2', 'oppositeNc3'], output: 'oppositeAverage', label: 'Opposite-polarity' },
+  { ids: ['lowNc', 'lowNc2', 'lowNc3'], output: 'lowAverage', label: 'Low-voltage' },
+];
+const manuallyEdited = new Set();
 let lastResult = null;
 
 function fields() {
@@ -23,6 +30,26 @@ function clearResult() {
   $('empty-result').hidden = false;
 }
 
+function updateAverage(group) {
+  const values = group.ids.map(id => $(id).value);
+  const output = $(group.output);
+  if (values.every(value => value === '')) {
+    output.textContent = 'Average: — nC';
+    return;
+  }
+  try {
+    const { average, included } = averageChargeReadings(values, group.label);
+    output.textContent = `Average: ${Number(average.toPrecision(10))} nC` +
+      ` (${included} nonzero ${included === 1 ? 'entry' : 'entries'}${included < 3 ? `, ${3 - included} zero excluded` : ''})`;
+  } catch {
+    output.textContent = 'Average: enter a value or 0 in each box';
+  }
+}
+
+function updateAllAverages() {
+  for (const group of READING_GROUPS) updateAverage(group);
+}
+
 function putFields(data) {
   for (const id of FIELD_IDS) {
     if (!Object.hasOwn(data, id)) continue;
@@ -31,6 +58,15 @@ function putFields(data) {
     else if (el.tagName === 'SELECT' && [...el.options].some(option => option.value === String(data[id]))) el.value = String(data[id]);
     else if (el.tagName !== 'SELECT') el.value = String(data[id]);
   }
+  for (const group of READING_GROUPS) {
+    if (!Object.hasOwn(data, group.ids[0])) continue;
+    for (const id of group.ids.slice(1)) {
+      if (!Object.hasOwn(data, id)) $(id).value = $(group.ids[0]).value;
+      if ($(id).value !== $(group.ids[0]).value) manuallyEdited.add(id);
+      else manuallyEdited.delete(id);
+    }
+  }
+  updateAllAverages();
   clearResult();
 }
 
@@ -59,6 +95,9 @@ function showResult(result) {
     ['%dd(10)x', `${number(result.q, 5)} %`],
     ['kQ (SNC600c photon fit)', number(result.kq, 7)],
     ['N_D,w', `${number(result.ndwGyPerC, 6)} Gy/C = ${number(result.ndwCgyPerNc, 6)} cGy/nC`],
+    ['M_raw average', `${number(result.readings.normal.average, 8)} nC (${result.readings.normal.included} nonzero entries)`],
+    ['Opposite-polarity average', `${number(result.readings.opposite.average, 8)} nC (${result.readings.opposite.included} nonzero entries)`],
+    ['Low-voltage average', `${number(result.readings.low.average, 8)} nC (${result.readings.low.included} nonzero entries)`],
     ['P_TP', number(result.ptp, 7)],
     ['P_ion', number(result.pion, 7)],
     ['P_pol (measured)', number(result.measuredPpol, 7)],
@@ -104,7 +143,7 @@ function calculate(event) {
       ...raw,
       fff: raw.fff === 'fff',
     };
-    const result = calculatePhoton(data);
+    const result = calculatePhotonFromReadings(data);
     showResult(result);
   } catch (error) {
     $('error').textContent = error.message;
@@ -128,6 +167,21 @@ function saveJson(filename, payload) {
 form.addEventListener('submit', calculate);
 form.addEventListener('input', clearResult);
 form.addEventListener('change', clearResult);
+
+for (const group of READING_GROUPS) {
+  $(group.ids[0]).addEventListener('input', () => {
+    for (const id of group.ids.slice(1)) {
+      if (!manuallyEdited.has(id)) $(id).value = $(group.ids[0]).value;
+    }
+    updateAverage(group);
+  });
+  for (const id of group.ids.slice(1)) {
+    $(id).addEventListener('input', () => {
+      manuallyEdited.add(id);
+      updateAverage(group);
+    });
+  }
+}
 
 $('load-example').addEventListener('click', () => {
   $('serial').value = CHAMBER_PROFILE.serial;
@@ -163,6 +217,8 @@ $('clear-profile').addEventListener('click', () => {
 $('clear-all').addEventListener('click', () => {
   form.reset();
   for (const id of ['ndwGyPerC', 'recalibrationDue', 'serial', 'certificateVoltage', 'measurementVoltage']) $(id).value = '';
+  manuallyEdited.clear();
+  updateAllAverages();
   try { localStorage.removeItem(PROFILE_KEY); } catch { /* storage can be disabled */ }
   $('profile-message').textContent = 'All worksheet entries and locally saved certificate values cleared.';
   clearResult();
@@ -173,7 +229,7 @@ $('download-json').addEventListener('click', () => {
   if (!lastResult) return;
   const clean = (lastResult.beam || 'photon').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 40);
   saveJson(`TG51_SNC600c_${clean}_${new Date().toISOString().slice(0, 10)}.json`, {
-    worksheet: 'RCG-TG51-SNC600c-photon-v1',
+    worksheet: 'RCG-TG51-SNC600c-photon-v2',
     inputs: fields(), result: lastResult,
     generated: new Date().toISOString(),
     reference: 'Alissa et al., Physica Medica 94 (2022), Eq. 3 and Table 6',
@@ -188,7 +244,8 @@ $('import-file').addEventListener('change', async event => {
   try {
     if (file.size > 100000) throw new Error('JSON worksheet exceeds 100 kB.');
     const object = JSON.parse(await file.text());
-    if (object.worksheet !== 'RCG-TG51-SNC600c-photon-v1' || !object.inputs || typeof object.inputs !== 'object') {
+    if (!['RCG-TG51-SNC600c-photon-v1', 'RCG-TG51-SNC600c-photon-v2'].includes(object.worksheet) ||
+        !object.inputs || typeof object.inputs !== 'object') {
       throw new Error('This is not a TG-51 SNC600c worksheet file.');
     }
     putFields(object.inputs);
@@ -206,3 +263,5 @@ try {
     $('profile-message').textContent = 'Saved chamber values loaded from this browser.';
   }
 } catch { /* private browsing and locked-down work computers may disable storage */ }
+
+updateAllAverages();

@@ -56,7 +56,12 @@ on and after the listed recalibration due date. These values are specific to thi
 physical chamber, not generic calibration data. It does not perform electron
 calculations because AAPM Report 385 does not recommend electron kQ factors
 for SNC600c. Certificate values saved through the worksheet remain in the
-visitor's browser; measurement files are downloaded locally as JSON.
+visitor's browser; measurement files are downloaded locally as JSON. Normal
+bias, opposite polarity, and low-voltage measurements each accept three charge
+entries. The second and third copy the first until edited; zero entries are
+excluded from each displayed average and from the dose calculation. Older
+single-reading JSON worksheets load with the reading copied into all three
+entries.
 
 The original app repositories remain unchanged. The VPS runs only Nginx,
 Python's standard library for the updater, and Git. It does not execute
