@@ -5,6 +5,8 @@
 export const MODEL = 'Sun Nuclear 1047 · SNC600c';
 export const EXAMPLE_CERTIFICATE = Object.freeze({
   serial: '252944005',
+  laboratory: 'University of Wisconsin ADCL',
+  certificateVoltage: 300,
   ndwGyPerC: 5.135e7,
   validThrough: '2028-01-05',
 });
@@ -136,7 +138,9 @@ export function calculatePhoton(input, today = new Date()) {
   const correctedNc = raw * ptp * pion * appliedPpol * pelec * pleak * prp;
   const doseAt10Gy = correctedNc * 1e-9 * ndwGyPerC * kq;
   const result = {
-    model: MODEL, serial: String(input.serial).trim(), validThrough, ndwGyPerC,
+    model: MODEL, serial: String(input.serial).trim(),
+    calibrationLab: String(input.calibrationLab || '').trim(),
+    validThrough, ndwGyPerC,
     ndwCgyPerNc: ndwGyPerC * 1e-7, beam: String(input.beam || '').trim(),
     mu, q, kq, temperatureC, pressureKpa, ptp, pion,
     measuredPpol, appliedPpol, pelec, pleak, prp, correctedNc,

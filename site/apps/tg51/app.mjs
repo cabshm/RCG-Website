@@ -3,9 +3,9 @@ import { calculatePhoton, EXAMPLE_CERTIFICATE } from './calculator.mjs';
 const form = document.querySelector('#tg51-form');
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'rcg_tg51_snc600c_certificate_v1';
-const PROFILE_FIELDS = ['serial', 'ndwGyPerC', 'validThrough', 'certificateVoltage', 'polarityMode'];
+const PROFILE_FIELDS = ['serial', 'calibrationLab', 'ndwGyPerC', 'validThrough', 'certificateVoltage', 'polarityMode'];
 const FIELD_IDS = [
-  'serial', 'ndwGyPerC', 'validThrough', 'certificateVoltage', 'polarityMode', 'beam', 'fff',
+  'serial', 'calibrationLab', 'ndwGyPerC', 'validThrough', 'certificateVoltage', 'polarityMode', 'beam', 'fff',
   'pdd10x', 'foilConfirmed', 'rawNc', 'oppositeNc', 'measurementVoltage', 'lowVoltage',
   'lowNc', 'mu', 'temperatureC', 'pressure', 'pressureUnit', 'pelec', 'pleak', 'prp',
   'clinicalPdd', 'sameSsd',
@@ -75,7 +75,9 @@ function showResult(result) {
     lines.push(['D_w at dmax', `${number(result.cgyPerMuAtDmax, 6)} cGy/MU`]);
   }
   $('result-rows').replaceChildren(...lines.map(([label, value]) => row(label, value)));
-  $('calculation-identity').textContent = `Chamber serial ${result.serial} · certificate valid through ${result.validThrough}` +
+  $('calculation-identity').textContent = `Chamber serial ${result.serial}` +
+    (result.calibrationLab ? ` · ${result.calibrationLab}` : '') +
+    ` · certificate valid through ${result.validThrough}` +
     (result.beam ? ` · ${result.beam}` : '');
   const warnings = $('warnings');
   warnings.replaceChildren();
@@ -130,13 +132,14 @@ form.addEventListener('change', clearResult);
 
 $('load-example').addEventListener('click', () => {
   $('serial').value = EXAMPLE_CERTIFICATE.serial;
+  $('calibrationLab').value = EXAMPLE_CERTIFICATE.laboratory;
   $('ndwGyPerC').value = String(EXAMPLE_CERTIFICATE.ndwGyPerC);
   $('validThrough').value = EXAMPLE_CERTIFICATE.validThrough;
-  $('certificateVoltage').value = '';
+  $('certificateVoltage').value = String(EXAMPLE_CERTIFICATE.certificateVoltage);
   $('measurementVoltage').value = '';
   $('polarityMode').value = '';
   $('certificateVerified').checked = false;
-  $('profile-message').textContent = 'User-supplied S/N, N_D,w and expiry loaded. Enter the certificate voltage and polarity treatment; confirm against the certificate.';
+  $('profile-message').textContent = 'S/N, laboratory, N_D,w, expiry and +300 V loaded. Check the certificate polarity treatment, then enter the actual measurement voltage.';
   clearResult();
 });
 

@@ -33,12 +33,13 @@
           <div class="grid two">
             <label>Chamber model<input value="Sun Nuclear 1047 / SNC600c" readonly></label>
             <label>Chamber serial number <span class="required">required</span><input id="serial" name="serial" type="text" required placeholder="From the ADCL certificate"></label>
+            <label class="full">Calibration laboratory <span class="unit">optional</span><input id="calibrationLab" name="calibrationLab" type="text" placeholder="e.g. University of Wisconsin ADCL"></label>
             <label>N<sub>D,w</sub> for <sup>60</sup>Co <span class="unit">Gy/C</span><input id="ndwGyPerC" name="ndwGyPerC" type="number" step="any" min="0" required placeholder="Enter certificate value"></label>
             <label>Certificate valid through<input id="validThrough" name="validThrough" type="date" required></label>
             <label>Signed certificate voltage <span class="unit">V</span><input id="certificateVoltage" name="certificateVoltage" type="number" step="any" required placeholder="+300 or −300"></label>
             <label>Polarity treatment on certificate<select id="polarityMode" name="polarityMode" required><option value="">Select from certificate</option><option value="apply">Polarity correction applied by ADCL; apply measured P_pol</option><option value="certificate">Not applied by ADCL; use same signed polarity, P_pol = 1</option></select></label>
           </div>
-          <div class="example"><div><strong>User-supplied chamber values · S/N 252944005</strong><p>N<sub>D,w</sub> = 5.135 × 10<sup>7</sup> Gy/C = 5.135 cGy/nC · valid through January 5, 2028. Signed calibration voltage and certificate polarity treatment have not been supplied.</p></div><button id="load-example" class="secondary" type="button">Load chamber values</button></div>
+          <div class="example"><div><strong>User-supplied chamber values · S/N 252944005</strong><p>University of Wisconsin ADCL · N<sub>D,w</sub> = 5.135 × 10<sup>7</sup> Gy/C = 5.135 cGy/nC · valid through January 5, 2028 · certificate bias +300 V. Certificate polarity treatment is awaiting review.</p></div><button id="load-example" class="secondary" type="button">Load chamber values</button></div>
           <label class="check"><input id="certificateVerified" name="certificateVerified" type="checkbox"><span>I checked the chamber serial, N<sub>D,w</sub>, validity date, calibration polarity and electrometer treatment against the current certificate.</span></label>
           <div class="utility"><button id="save-profile" class="text-button" type="button">Save certificate values in this browser</button><button id="clear-profile" class="text-button" type="button">Remove saved values</button></div>
           <p class="hint" id="profile-message" role="status">Certificate details are not sent to the server.</p>
@@ -67,7 +68,7 @@
             <label>Chamber/water temperature <span class="unit">°C</span><input id="temperatureC" name="temperatureC" type="number" step="any" required placeholder="e.g. 21.5"></label>
             <label>Ambient absolute pressure<div class="inline"><input id="pressure" name="pressure" type="number" step="any" required placeholder="e.g. 93.5"><select id="pressureUnit" name="pressureUnit" aria-label="Pressure units"><option value="kPa">kPa</option><option value="mmHg">mmHg</option><option value="mbar">mbar</option></select></div></label>
           </div>
-          <p class="hint">P<sub>ion</sub> uses the pulsed-beam two-voltage formula. P<sub>pol</sub> uses magnitudes at both polarities; its application follows the certificate selection above. P<sub>TP</sub> uses 22 °C and 101.33 kPa as the reference conditions.</p>
+          <p class="hint">The ADCL’s 100% ion collection efficiency refers to its calibration beam. The linac’s P<sub>ion</sub> still uses the pulsed-beam two-voltage formula. P<sub>pol</sub> uses magnitudes at both polarities; its application follows the certificate selection above. P<sub>TP</sub> uses 22 °C and 101.33 kPa as the reference conditions.</p>
         </section>
 
         <section class="panel" aria-labelledby="factors-heading">
