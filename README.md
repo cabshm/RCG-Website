@@ -1,7 +1,7 @@
 # Radiation Consulting Group, LLC website
 
-A lightweight landing page and eight browser tools. The website and Film
-Dosimetry Lab live in this repository. Seven other apps are copied from the
+A lightweight landing page and nine browser tools. The website, Film
+Dosimetry Lab and TG-51 Photon Worksheet live in this repository. Seven other apps are copied from the
 `cabshm` GitHub repositories named in [`deploy/apps.json`](deploy/apps.json).
 The public site is [rcgphysics.com](https://rcgphysics.com/).
 
@@ -17,6 +17,7 @@ DNS records, web files, email settings, or HostGator account for
 | --- | --- |
 | `/` | This `RCG-Website` repository |
 | `/apps/film-dosimetry/` | `site/apps/film-dosimetry/index.html` in this repository |
+| `/apps/tg51/` | `site/apps/tg51/` in this repository (SNC600c photon worksheet) |
 | `/apps/aa-rert-merge/` | `cabshm/AA-ReRT-Merge`, `main` |
 | `/apps/varian-collision-explorer/` | `cabshm/Varian-Collision-Explorer`, `main` |
 | `/apps/eqd2-calculator/` | `cabshm/EQD2-Calculator`, `main` |
@@ -37,9 +38,30 @@ project is excluded.
 website's `main` branch and the seven app branches, then publishes a new
 release when one changes. The website switches to a complete new release in
 one operation. If a clone, copy, or validation fails, the last working
-release remains online. Film Dosimetry updates when its file is changed in
+release remains online. Film Dosimetry and TG-51 update when their files are changed in
 the website's own GitHub repository. No GitHub password or deploy key is
 stored on the VPS: all cloned repositories are public and read-only.
+
+The TG-51 photon worksheet uses the SNC600c kQ fit from Alissa et al. (2022),
+Eq. 3 and Table 6. An unofficial University of Wisconsin ADCL summary for
+report ADW44148, dated January 5, 2026, lists S/N 252944005,
+N_D,w = 5.135E+07 Gy/C, A_ion = 0.9994, and a January 5, 2028
+recalibration due date. The +300 V bias was reported by the user and is also
+listed in an older December 2023 formal report for this serial; it is not
+verified by the 2026 summary. The old formal report says its coefficient was
+corrected for 100% ion collection efficiency, which does not replace a linac
+P_ion measurement. The worksheet leaves the separate polarity-treatment
+choice to the physicist, without a certificate-confirmation gate. It blocks
+on and after the listed recalibration due date. These values are specific to this
+physical chamber, not generic calibration data. It does not perform electron
+calculations because AAPM Report 385 does not recommend electron kQ factors
+for SNC600c. Certificate values saved through the worksheet remain in the
+visitor's browser; measurement files are downloaded locally as JSON. Normal
+bias, opposite polarity, and low-voltage measurements each accept three charge
+entries. The second and third copy the first until edited; zero entries are
+excluded from each displayed average and from the dose calculation. Older
+single-reading JSON worksheets load with the reading copied into all three
+entries.
 
 The original app repositories remain unchanged. The VPS runs only Nginx,
 Python's standard library for the updater, and Git. It does not execute
@@ -57,7 +79,7 @@ For this static setup, the [Akamai/Linode Nanode 1 GB](https://www.akamai.com/cl
 is listed at **$5/month** (1 GB RAM, 1 shared CPU, 25 GB storage, 1 TB
 transfer, as checked December 2, 2026). Tax, optional backups, and
 any future Python service cost extra. [DigitalOcean's 1 GB Basic Droplet](https://www.digitalocean.com/pricing/droplets)
-is $6/month, for comparison. The $5 plan is suitable for the eight static
+is $6/month, for comparison. The $5 plan is suitable for the nine static
 browser tools; the separate Streamlit app would need a different setup.
 The domain is already registered at Porkbun, so do not buy it again or add a
 Porkbun hosting plan for this VPS setup.
@@ -143,5 +165,8 @@ token in this repository or the Nginx configuration.
 ## Local source check
 
 Run `python3 deploy/sync.py --preview-dir /tmp/rcg-preview` to prepare the
-landing page and Film Dosimetry Lab without network access. The other seven
+landing page, Film Dosimetry Lab and TG-51 Photon Worksheet without network access. The other seven
 apps are added when the VPS first clones their public GitHub repositories.
+
+The TG-51 photon calculation checks are in `tests/tg51-calculator.test.mjs`:
+`node --test tests/tg51-calculator.test.mjs`.
