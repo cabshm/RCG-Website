@@ -3,12 +3,12 @@
 // Eq. (3), Table 6. N_D,w is always specific to a chamber and its certificate.
 
 export const MODEL = 'Sun Nuclear 1047 · SNC600c';
-export const EXAMPLE_CERTIFICATE = Object.freeze({
+export const CHAMBER_PROFILE = Object.freeze({
   serial: '252944005',
   laboratory: 'University of Wisconsin ADCL',
   certificateVoltage: 300,
   ndwGyPerC: 5.135e7,
-  validThrough: '2028-01-05',
+  recalibrationDue: '2028-01-05',
 });
 
 export const REFERENCES = Object.freeze({
@@ -32,6 +32,14 @@ const between = (value, min, max, name) => {
   return n;
 };
 
+const photonQuality = value => {
+  const q = finite(value, '%dd(10)x');
+  if (q < 62.7 || q > 86.1) {
+    throw new Error('%dd(10)x must be within the 62.7–86.1% range studied for this fit.');
+  }
+  return q;
+};
+
 const dateOnly = (value, name) => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new Error(`${name} must be a complete YYYY-MM-DD date.`);
@@ -48,21 +56,22 @@ const dateOnly = (value, name) => {
  * Do not put a fraction or clinical open-beam PDD in place of %dd(10)x.
  */
 export function photonKq(pdd10x) {
-  const q = between(pdd10x, 63, 86, '%dd(10)x');
+  const q = photonQuality(pdd10x);
   return 0.9468 + 2.607e-3 * q - 2.852e-5 * q * q;
 }
 
 /** Calculate 10 cm absorbed dose in water for a measured photon beam. */
 export function calculatePhoton(input, today = new Date()) {
   if (!input || typeof input !== 'object') throw new Error('Enter measurement data.');
-  if (!String(input.serial || '').trim()) throw new Error('Enter the chamber serial number from its calibration certificate.');
-  if (input.certificateVerified !== true) throw new Error('Confirm the calibration certificate and chamber serial number.');
+  if (!String(input.serial || '').trim()) throw new Error('Enter the chamber serial number.');
 
-  const validThrough = dateOnly(input.validThrough, 'Certificate valid-through date');
+  const recalibrationDue = dateOnly(input.recalibrationDue, 'Recalibration due date');
   const todayISO = today instanceof Date && !Number.isNaN(today.valueOf())
     ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
     : dateOnly(today, 'Today');
-  if (todayISO > validThrough) throw new Error(`The chamber calibration expired on ${validThrough}. Enter a current certificate.`);
+  if (todayISO >= recalibrationDue) {
+    throw new Error(`Recalibration was due on ${recalibrationDue}. Enter updated calibration values.`);
+  }
 
   const certificateVoltage = finite(input.certificateVoltage, 'Signed certificate voltage');
   const measurementVoltage = finite(input.measurementVoltage, 'Signed measurement voltage');
@@ -108,7 +117,7 @@ export function calculatePhoton(input, today = new Date()) {
   const pelec = between(input.pelec, 0.9, 1.1, 'P_elec');
   const pleak = between(input.pleak, 0.9, 1.1, 'P_leak');
   const prp = between(input.prp, 0.9, 1.1, 'P_rp');
-  const q = between(input.pdd10x, 63, 86, '%dd(10)x');
+  const q = photonQuality(input.pdd10x);
   const kq = photonKq(q);
   if (input.fff === true && input.foilConfirmed !== true) {
     throw new Error('Confirm the lead foil beam-quality method for an FFF beam before calculating. The foil must be removed for absolute dose.');
@@ -127,11 +136,11 @@ export function calculatePhoton(input, today = new Date()) {
     warnings.push('FFF beam: P_rp is set to unity. Verify the radial-profile correction for this beam and chamber.');
   }
   if (input.polarityMode === 'certificate') {
-    warnings.push('P_pol is reported but not multiplied into M. Verify the certificate was issued at this exact polarity without a polarity correction.');
+    warnings.push('P_pol is reported but not multiplied into M. This assumes the ADCL did not correct polarity and the measurement uses the same signed bias.');
   }
-  if (Math.abs(ndwGyPerC - EXAMPLE_CERTIFICATE.ndwGyPerC) < 1 &&
-      String(input.serial).trim() !== EXAMPLE_CERTIFICATE.serial) {
-    warnings.push(`The user-supplied example N_D,w is linked to S/N ${EXAMPLE_CERTIFICATE.serial}. Verify the certificate if using it for another serial number.`);
+  if (Math.abs(ndwGyPerC - CHAMBER_PROFILE.ndwGyPerC) < 1 &&
+      String(input.serial).trim() !== CHAMBER_PROFILE.serial) {
+    warnings.push(`The loaded N_D,w belongs to S/N ${CHAMBER_PROFILE.serial}; enter the correct coefficient if using another chamber.`);
   }
 
   // Original TG-51 formalism plus P_leak and P_rp from the photon addendum.
@@ -140,10 +149,10 @@ export function calculatePhoton(input, today = new Date()) {
   const result = {
     model: MODEL, serial: String(input.serial).trim(),
     calibrationLab: String(input.calibrationLab || '').trim(),
-    validThrough, ndwGyPerC,
+    recalibrationDue, ndwGyPerC,
     ndwCgyPerNc: ndwGyPerC * 1e-7, beam: String(input.beam || '').trim(),
     mu, q, kq, temperatureC, pressureKpa, ptp, pion,
-    measuredPpol, appliedPpol, pelec, pleak, prp, correctedNc,
+    measuredPpol, appliedPpol, polarityMode: input.polarityMode, pelec, pleak, prp, correctedNc,
     doseAt10Gy, doseAt10Cgy: doseAt10Gy * 100,
     cgyPerMuAt10: doseAt10Gy * 100 / mu, warnings,
   };

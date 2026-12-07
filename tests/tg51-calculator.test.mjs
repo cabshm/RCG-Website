@@ -3,9 +3,9 @@ import test from 'node:test';
 import { calculatePhoton, photonKq } from '../site/apps/tg51/calculator.mjs';
 
 const base = {
-  serial: '252944005', calibrationLab: 'University of Wisconsin ADCL', certificateVerified: true,
+  serial: '252944005', calibrationLab: 'University of Wisconsin ADCL',
   certificateVoltage: 300, measurementVoltage: 300, lowVoltage: 150,
-  polarityMode: 'apply', validThrough: '2028-01-05', ndwGyPerC: 5.135e7,
+  polarityMode: 'apply', recalibrationDue: '2028-01-05', ndwGyPerC: 5.135e7,
   beam: '6 MV', pdd10x: 66.5, fff: false, foilConfirmed: false,
   rawNc: 12.9, oppositeNc: 12.91, lowNc: 12.84, mu: 100,
   temperatureC: 22, pressure: 101.33, pressureUnit: 'kPa',
@@ -38,14 +38,13 @@ test('pressure units, PDD conversion and certificate polarity affect dose as doc
 
 test('certificate and beam-quality errors prevent a numerical dose result', () => {
   assert.throws(() => calculatePhoton({ ...base, serial: '' }, date), /serial number/i);
-  assert.throws(() => calculatePhoton({ ...base, certificateVerified: false }, date), /confirm/i);
   assert.throws(() => calculatePhoton({ ...base, measurementVoltage: -300 }, date), /signed measurement voltage/i);
   assert.throws(() => calculatePhoton({ ...base, polarityMode: '' }, date), /polarity treatment/i);
   assert.throws(() => calculatePhoton({ ...base, fff: true }, date), /lead foil/i);
   assert.throws(() => calculatePhoton({ ...base, pdd10x: 62 }, date), /%dd\(10\)x/i);
   assert.throws(() => calculatePhoton({ ...base, lowNc: 11 }, date), /P_ion exceeds/i);
   assert.throws(() => calculatePhoton({ ...base, clinicalPdd: 66 }, date), /same SSD/i);
-  assert.throws(() => calculatePhoton(base, '2028-01-06'), /expired/i);
-  assert.doesNotThrow(() => calculatePhoton(base, '2028-01-05'));
-  assert.match(calculatePhoton({ ...base, serial: 'DIFFERENT' }, date).warnings.join(' '), /linked to S\/N 252944005/);
+  assert.throws(() => calculatePhoton(base, '2028-01-05'), /recalibration was due/i);
+  assert.doesNotThrow(() => calculatePhoton(base, '2028-01-04'));
+  assert.match(calculatePhoton({ ...base, serial: 'DIFFERENT' }, date).warnings.join(' '), /belongs to S\/N 252944005/);
 });

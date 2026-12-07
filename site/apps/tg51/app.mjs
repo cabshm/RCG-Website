@@ -1,11 +1,11 @@
-import { calculatePhoton, EXAMPLE_CERTIFICATE } from './calculator.mjs';
+import { calculatePhoton, CHAMBER_PROFILE } from './calculator.mjs';
 
 const form = document.querySelector('#tg51-form');
 const $ = id => document.getElementById(id);
-const PROFILE_KEY = 'rcg_tg51_snc600c_certificate_v1';
-const PROFILE_FIELDS = ['serial', 'calibrationLab', 'ndwGyPerC', 'validThrough', 'certificateVoltage', 'polarityMode'];
+const PROFILE_KEY = 'rcg_tg51_snc600c_certificate_v2';
+const PROFILE_FIELDS = ['serial', 'calibrationLab', 'ndwGyPerC', 'recalibrationDue', 'certificateVoltage', 'polarityMode'];
 const FIELD_IDS = [
-  'serial', 'calibrationLab', 'ndwGyPerC', 'validThrough', 'certificateVoltage', 'polarityMode', 'beam', 'fff',
+  'serial', 'calibrationLab', 'ndwGyPerC', 'recalibrationDue', 'certificateVoltage', 'polarityMode', 'beam', 'fff',
   'pdd10x', 'foilConfirmed', 'rawNc', 'oppositeNc', 'measurementVoltage', 'lowVoltage',
   'lowNc', 'mu', 'temperatureC', 'pressure', 'pressureUnit', 'pelec', 'pleak', 'prp',
   'clinicalPdd', 'sameSsd',
@@ -31,7 +31,6 @@ function putFields(data) {
     else if (el.tagName === 'SELECT' && [...el.options].some(option => option.value === String(data[id]))) el.value = String(data[id]);
     else if (el.tagName !== 'SELECT') el.value = String(data[id]);
   }
-  $('certificateVerified').checked = false;
   clearResult();
 }
 
@@ -64,6 +63,7 @@ function showResult(result) {
     ['P_ion', number(result.pion, 7)],
     ['P_pol (measured)', number(result.measuredPpol, 7)],
     ['P_pol (applied)', number(result.appliedPpol, 7)],
+    ['Polarity treatment', result.polarityMode === 'apply' ? 'Apply measured P_pol' : 'Same-polarity calibration; P_pol = 1'],
     ['P_elec', number(result.pelec, 7)],
     ['P_leak', number(result.pleak, 7)],
     ['P_rp', number(result.prp, 7)],
@@ -77,7 +77,7 @@ function showResult(result) {
   $('result-rows').replaceChildren(...lines.map(([label, value]) => row(label, value)));
   $('calculation-identity').textContent = `Chamber serial ${result.serial}` +
     (result.calibrationLab ? ` · ${result.calibrationLab}` : '') +
-    ` · certificate valid through ${result.validThrough}` +
+    ` · recalibration due ${result.recalibrationDue}` +
     (result.beam ? ` · ${result.beam}` : '');
   const warnings = $('warnings');
   warnings.replaceChildren();
@@ -102,7 +102,6 @@ function calculate(event) {
     const raw = fields();
     const data = {
       ...raw,
-      certificateVerified: $('certificateVerified').checked,
       fff: raw.fff === 'fff',
     };
     const result = calculatePhoton(data);
@@ -131,27 +130,26 @@ form.addEventListener('input', clearResult);
 form.addEventListener('change', clearResult);
 
 $('load-example').addEventListener('click', () => {
-  $('serial').value = EXAMPLE_CERTIFICATE.serial;
-  $('calibrationLab').value = EXAMPLE_CERTIFICATE.laboratory;
-  $('ndwGyPerC').value = String(EXAMPLE_CERTIFICATE.ndwGyPerC);
-  $('validThrough').value = EXAMPLE_CERTIFICATE.validThrough;
-  $('certificateVoltage').value = String(EXAMPLE_CERTIFICATE.certificateVoltage);
+  $('serial').value = CHAMBER_PROFILE.serial;
+  $('calibrationLab').value = CHAMBER_PROFILE.laboratory;
+  $('ndwGyPerC').value = String(CHAMBER_PROFILE.ndwGyPerC);
+  $('recalibrationDue').value = CHAMBER_PROFILE.recalibrationDue;
+  $('certificateVoltage').value = String(CHAMBER_PROFILE.certificateVoltage);
   $('measurementVoltage').value = '';
   $('polarityMode').value = '';
-  $('certificateVerified').checked = false;
-  $('profile-message').textContent = 'S/N, laboratory, N_D,w, expiry and +300 V loaded. Check the certificate polarity treatment, then enter the actual measurement voltage.';
+  $('profile-message').textContent = 'UW-ADCL chamber values loaded. Enter the measurement voltage and choose how to handle P_pol.';
   clearResult();
 });
 
 $('save-profile').addEventListener('click', () => {
   try {
-    if (!$('serial').value.trim() || !$('ndwGyPerC').value || !$('validThrough').value ||
-        !$('certificateVoltage').value || !$('polarityMode').value || !$('certificateVerified').checked) {
-      throw new Error('Complete and confirm the chamber certificate before saving it.');
+    if (!$('serial').value.trim() || !$('ndwGyPerC').value || !$('recalibrationDue').value ||
+        !$('certificateVoltage').value || !$('polarityMode').value) {
+      throw new Error('Complete the chamber values and choose the polarity treatment before saving.');
     }
     const profile = Object.fromEntries(PROFILE_FIELDS.map(id => [id, $(id).value]));
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    $('profile-message').textContent = 'Certificate values saved in this browser. Reconfirm the certificate each time you calculate.';
+    $('profile-message').textContent = 'Chamber values saved in this browser.';
   } catch (error) {
     $('profile-message').textContent = error.message;
   }
@@ -164,7 +162,7 @@ $('clear-profile').addEventListener('click', () => {
 
 $('clear-all').addEventListener('click', () => {
   form.reset();
-  for (const id of ['ndwGyPerC', 'validThrough', 'serial', 'certificateVoltage', 'measurementVoltage']) $(id).value = '';
+  for (const id of ['ndwGyPerC', 'recalibrationDue', 'serial', 'certificateVoltage', 'measurementVoltage']) $(id).value = '';
   try { localStorage.removeItem(PROFILE_KEY); } catch { /* storage can be disabled */ }
   $('profile-message').textContent = 'All worksheet entries and locally saved certificate values cleared.';
   clearResult();
@@ -194,7 +192,7 @@ $('import-file').addEventListener('change', async event => {
       throw new Error('This is not a TG-51 SNC600c worksheet file.');
     }
     putFields(object.inputs);
-    $('profile-message').textContent = 'Worksheet loaded. Check the certificate and measurements, then calculate again.';
+    $('profile-message').textContent = 'Worksheet loaded. Review the measurements, then calculate again.';
   } catch (error) {
     $('profile-message').textContent = error.message;
   }
@@ -205,6 +203,6 @@ try {
   const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
   if (saved && typeof saved === 'object') {
     putFields(saved);
-    $('profile-message').textContent = 'Saved chamber certificate loaded from this browser. Check it against the current certificate before calculating.';
+    $('profile-message').textContent = 'Saved chamber values loaded from this browser.';
   }
 } catch { /* private browsing and locked-down work computers may disable storage */ }

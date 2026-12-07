@@ -32,15 +32,14 @@
           <div class="panel-heading"><span class="step">01</span><div><h2 id="chamber-heading">Chamber &amp; certificate</h2><p>Calibration data belong to one physical chamber, not to every SNC600c.</p></div></div>
           <div class="grid two">
             <label>Chamber model<input value="Sun Nuclear 1047 / SNC600c" readonly></label>
-            <label>Chamber serial number <span class="required">required</span><input id="serial" name="serial" type="text" required placeholder="From the ADCL certificate"></label>
-            <label class="full">Calibration laboratory <span class="unit">optional</span><input id="calibrationLab" name="calibrationLab" type="text" placeholder="e.g. University of Wisconsin ADCL"></label>
-            <label>N<sub>D,w</sub> for <sup>60</sup>Co <span class="unit">Gy/C</span><input id="ndwGyPerC" name="ndwGyPerC" type="number" step="any" min="0" required placeholder="Enter certificate value"></label>
-            <label>Certificate valid through<input id="validThrough" name="validThrough" type="date" required></label>
-            <label>Signed certificate voltage <span class="unit">V</span><input id="certificateVoltage" name="certificateVoltage" type="number" step="any" required placeholder="+300 or −300"></label>
-            <label>Polarity treatment on certificate<select id="polarityMode" name="polarityMode" required><option value="">Select from certificate</option><option value="apply">Polarity correction applied by ADCL; apply measured P_pol</option><option value="certificate">Not applied by ADCL; use same signed polarity, P_pol = 1</option></select></label>
+            <label>Chamber serial number <span class="required">required</span><input id="serial" name="serial" type="text" required value="252944005"></label>
+            <label class="full">Calibration laboratory <span class="unit">optional</span><input id="calibrationLab" name="calibrationLab" type="text" value="University of Wisconsin ADCL"></label>
+            <label>N<sub>D,w</sub> for <sup>60</sup>Co <span class="unit">Gy/C</span><input id="ndwGyPerC" name="ndwGyPerC" type="number" step="any" min="0" required value="51350000"></label>
+            <label>Recalibration due date<input id="recalibrationDue" name="recalibrationDue" type="date" required value="2028-01-05"></label>
+            <label>Signed calibration voltage <span class="unit">V</span><input id="certificateVoltage" name="certificateVoltage" type="number" step="any" required value="300"></label>
+            <label>Polarity treatment<select id="polarityMode" name="polarityMode" required><option value="">Choose P_pol treatment</option><option value="apply">Apply measured P_pol</option><option value="certificate">Calibration at same signed polarity without P_pol correction; use 1</option></select></label>
           </div>
-          <div class="example"><div><strong>User-supplied chamber values · S/N 252944005</strong><p>University of Wisconsin ADCL · N<sub>D,w</sub> = 5.135 × 10<sup>7</sup> Gy/C = 5.135 cGy/nC · valid through January 5, 2028 · certificate bias +300 V. Certificate polarity treatment is awaiting review.</p></div><button id="load-example" class="secondary" type="button">Load chamber values</button></div>
-          <label class="check"><input id="certificateVerified" name="certificateVerified" type="checkbox"><span>I checked the chamber serial, N<sub>D,w</sub>, validity date, calibration polarity and electrometer treatment against the current certificate.</span></label>
+          <div class="example"><div><strong>Chamber S/N 252944005 · UW-ADCL report ADW44148</strong><p>The January 5, 2026 calibration summary lists N<sub>D,w</sub> = 5.135 × 10<sup>7</sup> Gy/C = 5.135 cGy/nC, A<sub>ion</sub> = 0.9994, and recalibration due January 5, 2028. Calibration bias +300 V was supplied separately. Choose how to handle P<sub>pol</sub> for this chamber.</p></div><button id="load-example" class="secondary" type="button">Load chamber values</button></div>
           <div class="utility"><button id="save-profile" class="text-button" type="button">Save certificate values in this browser</button><button id="clear-profile" class="text-button" type="button">Remove saved values</button></div>
           <p class="hint" id="profile-message" role="status">Certificate details are not sent to the server.</p>
         </section>
@@ -50,7 +49,7 @@
           <div class="grid two">
             <label>Beam identifier <span class="unit">optional</span><input id="beam" name="beam" type="text" placeholder="e.g. TrueBeam 6 MV"></label>
             <label>Nominal beam type<select id="fff" name="fff"><option value="ff">Flattened photon</option><option value="fff">Flattening filter free (FFF)</option></select></label>
-            <label class="full">Measured %dd(10)<sub>x</sub> <span class="unit">percent, 63 &lt; x &lt; 86</span><input id="pdd10x" name="pdd10x" type="number" step="any" min="63" max="86" required placeholder="e.g. 66.5"></label>
+            <label class="full">Measured %dd(10)<sub>x</sub> <span class="unit">percent, 62.7–86.1</span><input id="pdd10x" name="pdd10x" type="number" step="any" min="62.7" max="86.1" required placeholder="e.g. 66.5"></label>
           </div>
           <label class="check"><input id="foilConfirmed" name="foilConfirmed" type="checkbox"><span>Where required, the lead foil method was used to obtain %dd(10)<sub>x</sub>; the foil was removed before the absolute dose measurement.</span></label>
           <div class="formula"><strong>SNC600c photon fit · Alissa et al. (2022), Table 6</strong><span>k<sub>Q</sub> = 0.9468 + 2.607 × 10<sup>−3</sup> · x − 2.852 × 10<sup>−5</sup> · x², where x = %dd(10)<sub>x</sub>.</span></div>
@@ -68,7 +67,7 @@
             <label>Chamber/water temperature <span class="unit">°C</span><input id="temperatureC" name="temperatureC" type="number" step="any" required placeholder="e.g. 21.5"></label>
             <label>Ambient absolute pressure<div class="inline"><input id="pressure" name="pressure" type="number" step="any" required placeholder="e.g. 93.5"><select id="pressureUnit" name="pressureUnit" aria-label="Pressure units"><option value="kPa">kPa</option><option value="mmHg">mmHg</option><option value="mbar">mbar</option></select></div></label>
           </div>
-          <p class="hint">The ADCL’s 100% ion collection efficiency refers to its calibration beam. The linac’s P<sub>ion</sub> still uses the pulsed-beam two-voltage formula. P<sub>pol</sub> uses magnitudes at both polarities; its application follows the certificate selection above. P<sub>TP</sub> uses 22 °C and 101.33 kPa as the reference conditions.</p>
+          <p class="hint">A<sub>ion</sub> = 0.9994 in the UW-ADCL summary is the lab’s ion collection efficiency, not the linac’s P<sub>ion</sub> or its polarity correction. Measure P<sub>ion</sub> with two voltages, enter charge magnitudes (negative collected charge at +300 V is shown on the older report), and choose the P<sub>pol</sub> treatment above. P<sub>TP</sub> uses 22 °C and 101.33 kPa as the reference conditions.</p>
         </section>
 
         <section class="panel" aria-labelledby="factors-heading">
