@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102536">
+  <meta name="description" content="SNC600c photon TG-51 reference dosimetry worksheet with documented kQ source.">
+  <title>TG-51 Photon Worksheet | RCG Physics</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/apps/tg51/style.css">
+  <script type="module" src="/apps/tg51/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to worksheet</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="identity" href="/"><img src="/assets/mark.svg" width="40" height="40" alt=""><span><strong>RCG Physics</strong><small>MEDICAL PHYSICS TOOLS</small></span></a>
+      <a class="back" href="/">All tools</a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="intro">
+      <p class="eyebrow">REFERENCE DOSIMETRY · PHOTONS</p>
+      <h1>TG-51 photon worksheet</h1>
+      <p>Sun Nuclear <strong>Model 1047 / SNC600c</strong>. Calculate the dose to water at 10 cm from a measured chamber reading and a beam-specific <em>k<sub>Q</sub></em>.</p>
+      <div class="notice"><strong>For education and evaluation only. Not for clinical use.</strong> Independently verify the chamber certificate, beam-quality measurement, correction factors, setup, and every result before use in a clinical process.</div>
+    </div>
+
+    <div class="layout">
+      <form id="tg51-form" autocomplete="off" novalidate>
+        <section class="panel" aria-labelledby="chamber-heading">
+          <div class="panel-heading"><span class="step">01</span><div><h2 id="chamber-heading">Chamber &amp; certificate</h2><p>Calibration data belong to one physical chamber, not to every SNC600c.</p></div></div>
+          <div class="grid two">
+            <label>Chamber model<input value="Sun Nuclear 1047 / SNC600c" readonly></label>
+            <label>Chamber serial number <span class="required">required</span><input id="serial" name="serial" type="text" required placeholder="From the ADCL certificate"></label>
+            <label>N<sub>D,w</sub> for <sup>60</sup>Co <span class="unit">Gy/C</span><input id="ndwGyPerC" name="ndwGyPerC" type="number" step="any" min="0" required placeholder="Enter certificate value"></label>
+            <label>Certificate valid through<input id="validThrough" name="validThrough" type="date" required></label>
+            <label>Signed certificate voltage <span class="unit">V</span><input id="certificateVoltage" name="certificateVoltage" type="number" step="any" required placeholder="+300 or −300"></label>
+            <label>Polarity treatment on certificate<select id="polarityMode" name="polarityMode" required><option value="">Select from certificate</option><option value="apply">Polarity correction applied by ADCL; apply measured P_pol</option><option value="certificate">Not applied by ADCL; use same signed polarity, P_pol = 1</option></select></label>
+          </div>
+          <div class="example"><div><strong>User-supplied certificate example</strong><p>N<sub>D,w</sub> = 5.135 × 10<sup>7</sup> Gy/C = 5.135 cGy/nC · valid through January 5, 2028. Serial number and certificate polarity have not been supplied.</p></div><button id="load-example" class="secondary" type="button">Load these two values</button></div>
+          <label class="check"><input id="certificateVerified" name="certificateVerified" type="checkbox"><span>I checked the chamber serial, N<sub>D,w</sub>, validity date, calibration polarity and electrometer treatment against the current certificate.</span></label>
+          <div class="utility"><button id="save-profile" class="text-button" type="button">Save certificate values in this browser</button><button id="clear-profile" class="text-button" type="button">Remove saved values</button></div>
+          <p class="hint" id="profile-message" role="status">Certificate details are not sent to the server.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="beam-heading">
+          <div class="panel-heading"><span class="step">02</span><div><h2 id="beam-heading">Photon beam &amp; quality</h2><p>Use the measured photon component, %dd(10)<sub>x</sub>, as a percent.</p></div></div>
+          <div class="grid two">
+            <label>Beam identifier <span class="unit">optional</span><input id="beam" name="beam" type="text" placeholder="e.g. TrueBeam 6 MV"></label>
+            <label>Nominal beam type<select id="fff" name="fff"><option value="ff">Flattened photon</option><option value="fff">Flattening filter free (FFF)</option></select></label>
+            <label class="full">Measured %dd(10)<sub>x</sub> <span class="unit">percent, 63 &lt; x &lt; 86</span><input id="pdd10x" name="pdd10x" type="number" step="any" min="63" max="86" required placeholder="e.g. 66.5"></label>
+          </div>
+          <label class="check"><input id="foilConfirmed" name="foilConfirmed" type="checkbox"><span>Where required, the lead foil method was used to obtain %dd(10)<sub>x</sub>; the foil was removed before the absolute dose measurement.</span></label>
+          <div class="formula"><strong>SNC600c photon fit · Alissa et al. (2022), Table 6</strong><span>k<sub>Q</sub> = 0.9468 + 2.607 × 10<sup>−3</sup> · x − 2.852 × 10<sup>−5</sup> · x², where x = %dd(10)<sub>x</sub>.</span></div>
+        </section>
+
+        <section class="panel" aria-labelledby="measure-heading">
+          <div class="panel-heading"><span class="step">03</span><div><h2 id="measure-heading">Measurements</h2><p>Enter charge magnitudes at 10 cm in water, with a 10 × 10 cm² field at 100 cm SSD reference conditions.</p></div></div>
+          <div class="grid two">
+            <label>M<sub>raw</sub> at normal signed voltage <span class="unit">nC</span><input id="rawNc" name="rawNc" type="number" step="any" min="0" required placeholder="e.g. 12.9"></label>
+            <label>Opposite-polarity reading magnitude <span class="unit">nC</span><input id="oppositeNc" name="oppositeNc" type="number" step="any" min="0" required placeholder="e.g. 12.92"></label>
+            <label>Signed measurement voltage <span class="unit">V</span><input id="measurementVoltage" name="measurementVoltage" type="number" step="any" required placeholder="Must match certificate"></label>
+            <label>Low-voltage magnitude <span class="unit">V</span><input id="lowVoltage" name="lowVoltage" type="number" step="any" min="0" required placeholder="e.g. 150"></label>
+            <label>Reading at low voltage, normal polarity <span class="unit">nC</span><input id="lowNc" name="lowNc" type="number" step="any" min="0" required placeholder="e.g. 12.84"></label>
+            <label>Monitor units delivered <span class="unit">MU</span><input id="mu" name="mu" type="number" step="any" min="0" required value="100"></label>
+            <label>Chamber/water temperature <span class="unit">°C</span><input id="temperatureC" name="temperatureC" type="number" step="any" required placeholder="e.g. 21.5"></label>
+            <label>Ambient absolute pressure<div class="inline"><input id="pressure" name="pressure" type="number" step="any" required placeholder="e.g. 93.5"><select id="pressureUnit" name="pressureUnit" aria-label="Pressure units"><option value="kPa">kPa</option><option value="mmHg">mmHg</option><option value="mbar">mbar</option></select></div></label>
+          </div>
+          <p class="hint">P<sub>ion</sub> uses the pulsed-beam two-voltage formula. P<sub>pol</sub> uses magnitudes at both polarities; its application follows the certificate selection above. P<sub>TP</sub> uses 22 °C and 101.33 kPa as the reference conditions.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="factors-heading">
+          <div class="panel-heading"><span class="step">04</span><div><h2 id="factors-heading">Other corrections</h2><p>Enter measured or certificate-based values. Unity means the factor was evaluated and found inapplicable or negligible.</p></div></div>
+          <div class="grid three">
+            <label>P<sub>elec</sub><input id="pelec" name="pelec" type="number" step="any" value="1" required></label>
+            <label>P<sub>leak</sub><input id="pleak" name="pleak" type="number" step="any" value="1" required></label>
+            <label>P<sub>rp</sub> <span class="unit">radial profile</span><input id="prp" name="prp" type="number" step="any" value="1" required></label>
+          </div>
+          <details><summary>Optional conversion to d<sub>max</sub> for the same SSD</summary><div class="grid two inset"><label>Current measured open-beam PDD at 10 cm <span class="unit">%</span><input id="clinicalPdd" name="clinicalPdd" type="number" step="any" min="20" max="100" placeholder="Leave empty for reference depth only"></label><label class="check"><input id="sameSsd" name="sameSsd" type="checkbox"><span>PDD corresponds to the same SSD and field geometry as the dose measurement.</span></label></div><p class="hint">Use the current measured open-beam PDD, not the beam-quality %dd(10)<sub>x</sub> or an old TPS PDD. This conversion does not calculate an SAD or inverse-square correction.</p></details>
+        </section>
+
+        <div class="actions"><button class="primary" type="submit">Calculate dose</button><button id="clear-all" class="secondary" type="button">Clear All</button><button id="import-button" class="secondary" type="button">Load JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+      </form>
+
+      <aside class="output" aria-label="Calculation output">
+        <section class="panel output-panel" id="result-panel" aria-live="polite">
+          <p class="eyebrow">RESULTS</p><h2>Absorbed dose to water</h2>
+          <div id="error" class="error" role="alert" hidden></div>
+          <div id="empty-result"><p>Enter the certificate and measurements, then calculate. Intermediate factors appear here for review.</p></div>
+          <div id="results" hidden>
+            <div class="big-result"><span>At 10 cm · reference conditions</span><strong id="dose-per-mu">—</strong><span>cGy/MU</span></div>
+            <table><caption>Calculation details</caption><tbody id="result-rows"></tbody></table>
+            <div id="warnings" class="warnings" hidden></div>
+            <p id="calculation-identity" class="hint"></p>
+            <div class="result-actions"><button id="download-json" class="secondary" type="button">Download JSON</button><button id="print-report" class="secondary" type="button">Print / Save PDF</button></div>
+          </div>
+        </section>
+        <section class="panel reference-panel"><h2>Protocol notes</h2>
+          <p><strong>Photon k<sub>Q</sub>:</strong> the SNC600c fit comes from the <a href="https://www.sunnuclear.com/uploads/images/Monte-Carlo-calculated-beam-quality-correction-factors-for-two-cylindrical-ionization-chambers-in-photon-beams.pdf" target="_blank" rel="noopener">2022 Alissa et al. paper, Eq. 3 / Table 6</a>. It is a model coefficient fit; it is not a fixed value for all beam energies.</p>
+          <p><strong>Electrons:</strong> the <a href="https://www.aapm.org/pubs/reports/detail.asp?docid=284" target="_blank" rel="noopener">2024 AAPM Report 385</a> does not supply recommended electron k<sub>Q</sub> factors for SNC600c. Electron calculations are therefore not available in this worksheet.</p>
+          <p><strong>Methods:</strong> <a href="https://www.aapm.org/pubs/reports/detail.asp?docid=66" target="_blank" rel="noopener">AAPM TG-51 and photon addendum</a> · <a href="https://aapm.onlinelibrary.wiley.com/doi/full/10.1002/mp.15949" target="_blank" rel="noopener">AAPM Report 374 implementation guidance</a>.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer>RCG Physics · Medical Physics Tools · For education and evaluation only. Not for clinical use.</footer>
+</body>
+</html>
