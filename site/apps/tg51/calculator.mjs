@@ -4,6 +4,7 @@
 
 export const MODEL = 'Sun Nuclear 1047 · SNC600c';
 export const EXAMPLE_CERTIFICATE = Object.freeze({
+  serial: '252944005',
   ndwGyPerC: 5.135e7,
   validThrough: '2028-01-05',
 });
@@ -126,8 +127,9 @@ export function calculatePhoton(input, today = new Date()) {
   if (input.polarityMode === 'certificate') {
     warnings.push('P_pol is reported but not multiplied into M. Verify the certificate was issued at this exact polarity without a polarity correction.');
   }
-  if (Math.abs(ndwGyPerC - EXAMPLE_CERTIFICATE.ndwGyPerC) < 1 && !input.profileAcknowledged) {
-    warnings.push('The displayed N_D,w is a user-supplied example. Confirm it belongs to the chamber serial number entered.');
+  if (Math.abs(ndwGyPerC - EXAMPLE_CERTIFICATE.ndwGyPerC) < 1 &&
+      String(input.serial).trim() !== EXAMPLE_CERTIFICATE.serial) {
+    warnings.push(`The user-supplied example N_D,w is linked to S/N ${EXAMPLE_CERTIFICATE.serial}. Verify the certificate if using it for another serial number.`);
   }
 
   // Original TG-51 formalism plus P_leak and P_rp from the photon addendum.

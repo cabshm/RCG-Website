@@ -3,7 +3,7 @@ import test from 'node:test';
 import { calculatePhoton, photonKq } from '../site/apps/tg51/calculator.mjs';
 
 const base = {
-  serial: 'REFERENCE-SERIAL-EXAMPLE', certificateVerified: true,
+  serial: '252944005', certificateVerified: true,
   certificateVoltage: 300, measurementVoltage: 300, lowVoltage: 150,
   polarityMode: 'apply', validThrough: '2028-01-05', ndwGyPerC: 5.135e7,
   beam: '6 MV', pdd10x: 66.5, fff: false, foilConfirmed: false,
@@ -46,4 +46,5 @@ test('certificate and beam-quality errors prevent a numerical dose result', () =
   assert.throws(() => calculatePhoton({ ...base, clinicalPdd: 66 }, date), /same SSD/i);
   assert.throws(() => calculatePhoton(base, '2028-01-06'), /expired/i);
   assert.doesNotThrow(() => calculatePhoton(base, '2028-01-05'));
+  assert.match(calculatePhoton({ ...base, serial: 'DIFFERENT' }, date).warnings.join(' '), /linked to S\/N 252944005/);
 });

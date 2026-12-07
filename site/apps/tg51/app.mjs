@@ -102,8 +102,6 @@ function calculate(event) {
       ...raw,
       certificateVerified: $('certificateVerified').checked,
       fff: raw.fff === 'fff',
-      // A loaded example is not confirmed simply by pressing its button.
-      profileAcknowledged: $('certificateVerified').checked && $('serial').value.trim() !== '',
     };
     const result = calculatePhoton(data);
     showResult(result);
@@ -131,10 +129,14 @@ form.addEventListener('input', clearResult);
 form.addEventListener('change', clearResult);
 
 $('load-example').addEventListener('click', () => {
+  $('serial').value = EXAMPLE_CERTIFICATE.serial;
   $('ndwGyPerC').value = String(EXAMPLE_CERTIFICATE.ndwGyPerC);
   $('validThrough').value = EXAMPLE_CERTIFICATE.validThrough;
+  $('certificateVoltage').value = '';
+  $('measurementVoltage').value = '';
+  $('polarityMode').value = '';
   $('certificateVerified').checked = false;
-  $('profile-message').textContent = 'User-supplied values loaded. Enter the chamber serial and confirm the current certificate.';
+  $('profile-message').textContent = 'User-supplied S/N, N_D,w and expiry loaded. Enter the certificate voltage and polarity treatment; confirm against the certificate.';
   clearResult();
 });
 

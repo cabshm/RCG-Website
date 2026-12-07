@@ -43,9 +43,10 @@ the website's own GitHub repository. No GitHub password or deploy key is
 stored on the VPS: all cloned repositories are public and read-only.
 
 The TG-51 photon worksheet uses the SNC600c kQ fit from Alissa et al. (2022),
-Eq. 3 and Table 6. It offers a user-supplied example N_D,w of 5.135E+07 Gy/C
-valid through January 5, 2028; this is specific to one chamber and requires
-serial and certificate confirmation before calculations. The example is not a
+Eq. 3 and Table 6. It offers user-supplied values for S/N 252944005:
+N_D,w = 5.135E+07 Gy/C, valid through January 5, 2028. The missing signed
+certificate voltage and polarity treatment must be entered and confirmed before
+calculations. These values are not a
 generic calibration for all SNC600c chambers. It does not perform electron
 calculations because AAPM Report 385 does not recommend electron kQ factors
 for SNC600c. Certificate values saved through the worksheet remain in the
