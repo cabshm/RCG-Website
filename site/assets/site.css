@@ -108,3 +108,9 @@ h2{font-size:clamp(2.05rem,3.3vw,3.1rem);font-weight:620;line-height:1.15;margin
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.tool-card{transition:none}}
 
 .about-card p:last-child{margin-bottom:0}
+.tg51-card .tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.tg51-card .tool-actions a{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 12px;border:1px solid #b5d5d2;border-radius:8px;color:#165b59;background:#eff8f5;text-decoration:none;font-size:.75rem;font-weight:750;white-space:nowrap}
+.tg51-card .tool-actions a:hover{background:#dcf1ea;border-color:#75b4aa}
+.tg51-card .tool-actions a span{font-size:.92rem}
+.tg51-card .card-note{margin-top:0;text-align:left}
+

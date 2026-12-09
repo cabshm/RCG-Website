@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAPM TG-51 Electron Reference Dosimetry Calculator v1.8</title>
+<style>
+:root{font-family:Carlito,Calibri,Arial,sans-serif;color:#1f2937;background:#e8edf2;font-size:16px}
+*{box-sizing:border-box}body{margin:0;padding:20px 12px 35px}button,input,select,textarea{font:inherit}
+.frame{max-width:1500px;margin:auto;background:#fff;border:1px solid #c8d2dc;box-shadow:0 8px 30px #17365d1a}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:8px 10px 0;background:#dce5ee;border-bottom:2px solid #17365d}
+.tabs button{border:1px solid #aab9c7;border-bottom:0;background:#eef2f6;padding:10px 17px;white-space:nowrap;color:#17365d;cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;border-color:#17365d;color:#17365d}
+.tabs button.is-unavailable{background:#d3d6da;color:#606975;cursor:not-allowed}
+.tabs button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #1769a6;outline-offset:1px}
+.sheet[hidden]{display:none}.table-scroll{overflow:auto;padding:10px}.workbook{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.energy-unavailable{padding:16px;text-align:center;background:#e5e7eb;color:#394454;font-weight:700;font-size:18px;border:1px solid #bfc7cf}
+.energy-unavailable[hidden]{display:none}.sheet.is-unavailable .workbook{filter:grayscale(1);opacity:.45}
+.workbook td{border:1px solid #ccd3da;padding:7px 9px;vertical-align:middle;overflow-wrap:anywhere}
+.workbook td.navy{background:#17365d;color:#fff;font-weight:700}.workbook tr[data-row="1"] td.navy{text-align:center;font-size:20px;padding:15px}
+.workbook tr.section td.navy{font-size:16px;padding:10px}.workbook td.subtitle{background:#e7e6e6;text-align:center}
+.workbook td.label{background:#f3f4f6}.workbook td.entry{background:#fff2cc}.workbook td.computed{background:#eaf3f8}.workbook td.result{background:#e2f0d9}
+.workbook td.bold{font-weight:700}.workbook tr.spacer td{height:12px;padding:0;border:0;background:#fff}
+.workbook input,.workbook select{width:100%;min-width:0;border:1px solid transparent;background:transparent;color:inherit;padding:5px 3px}
+.workbook input:hover,.workbook select:hover{border-color:#9caebd}.workbook output{display:block;text-align:center;white-space:normal;font-variant-numeric:tabular-nums}
+.workbook input[type=number],.workbook input[type=date]{text-align:center;font-variant-numeric:tabular-nums}
+.workbook .readings{display:flex;gap:2px}.workbook .readings input{width:33.33%;padding:5px 0;border:1px solid #c8d2dc;border-radius:0}
+.workbook input:disabled{color:#5c6570;opacity:1}.workbook .section output{text-align:left}.workbook .status-pass{color:#17632e}.workbook .status-review{color:#98352f}
+.workbook .status-wait{color:#805c16}.workbook td.invalid{background:#fde9e5}.workbook a{color:#0d5f9f;word-break:break-all}
+.workbook .readings input.invalid{background:#fde9e5;border-color:#b53830}
+.verification{padding:12px 14px;background:#f3f6fa;border:1px solid #ccd3da;line-height:1.45}
+.verification label{display:flex;align-items:flex-start;gap:9px}.verification input{margin-top:3px;flex:none}
+.fine{font-size:12px;color:#495567}.small-note{text-align:left!important;line-height:1.35}
+.savebar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 12px;background:#f3f6fa;border-bottom:1px solid #c8d2dc;font-size:13px}
+.savebar button{border:1px solid #aab9c7;border-radius:3px;background:#fff;color:#17365d;padding:6px 10px;cursor:pointer}
+.savebar button:hover{background:#e6eef7}.savebar [role=status]{margin-left:auto;color:#495567}
+
+/* The energy remains visible at every numbered section heading. */
+.workbook .section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 12px}
+.workbook .section-heading>span:first-child,.workbook .section-heading>output{flex:1 1 230px;min-width:0}
+.workbook .energy-tag{flex:none;display:inline-block;white-space:nowrap;background:#fff;color:#17365d;border:1px solid #aebed0;border-radius:3px;padding:3px 10px;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:normal}
+@media print{.workbook .energy-tag{border-color:#17365d;color:#17365d}}
+@media(max-width:700px){body{padding:0;background:#fff}.frame{border:0;box-shadow:none}.table-scroll{padding:5px}.workbook{font-size:13px}.tabs button{padding:10px 12px}}
+@media print{.savebar{display:none}body{padding:0;background:#fff}.frame{border:0;box-shadow:none}.tabs{display:none}.sheet[hidden]{display:none}.table-scroll{padding:0;overflow:visible}.workbook{min-width:0!important;font-size:10px}.workbook td{padding:3px 4px}.workbook tr[data-row="1"] td.navy{font-size:14px}.workbook input,.workbook select{padding:0;border:0}.sheet{break-after:page}}
+.savebar .pdf-button{background:#17365d;color:#fff;border-color:#17365d;font-weight:700}.savebar .pdf-button:hover{background:#244d78}</style>
+</head>
+<body><main class="frame">
+<nav class="tabs" role="tablist" aria-label="Electron energies">
+  <button id="tab-6" role="tab" aria-selected="true" aria-controls="sheet-6" type="button">6 MeV</button>
+  <button id="tab-9" role="tab" aria-selected="false" aria-controls="sheet-9" type="button">9 MeV</button>
+  <button id="tab-12" role="tab" aria-selected="false" aria-controls="sheet-12" type="button">12 MeV</button>
+  <button id="tab-16" role="tab" aria-selected="false" aria-controls="sheet-16" type="button">16 MeV</button>
+  <button id="tab-instructions" role="tab" aria-selected="false" aria-controls="sheet-instructions" type="button">Instructions</button>
+  <button id="tab-references" role="tab" aria-selected="false" aria-controls="sheet-references" type="button">References</button>
+</nav>
+<div class="savebar" aria-label="Measurement storage"><button type="button" id="export-measurements">Export measurements</button><button type="button" id="import-measurements">Import measurements</button><input id="measurement-file" type="file" accept=".json,application/json" hidden><button type="button" id="create-pdf-report" class="pdf-button">Create PDF report</button><button type="button" id="clear-measurements">Clear saved measurements</button><span id="save-status" role="status" aria-live="polite">Autosave is initializing…</span></div>
+<div id="beam-panels"></div>
+<section class="sheet" id="sheet-instructions" role="tabpanel" aria-labelledby="tab-instructions" hidden>
+<div class="table-scroll"><table class="workbook" style="min-width:1000px"><colgroup><col style="width:6%"><col style="width:23%"><col style="width:31%"><col style="width:14%"><col style="width:26%"></colgroup>
+<tr data-row="1"><td class="navy" colspan="5">Electron TG-51 / SNC600c (Alissa et al. 2024) Workflow</td></tr>
+<tr class="section"><td class="navy">Step</td><td class="navy">Action</td><td class="navy">Required information</td><td class="navy">Section</td><td class="navy">Review</td></tr>
+<tr><td>1</td><td>Identify machine and chamber</td><td>TrueBeam 6/9/12/16 MeV; EDGE 6/9/12 MeV; SNC 1047 is the SNC600c chamber model.</td><td>1</td><td>Machine and energy measurements are independent. EDGE 16 is unavailable.</td></tr>
+<tr><td>2</td><td>Measure beam quality in water</td><td>Ionization half-value depth I₅₀ at 100 cm SSD, using the chamber-specific EPOM shift for depth scans.</td><td>2</td><td>Cylindrical chamber center at dref for reference dose; no EPOM shift there.</td></tr>
+<tr><td>3</td><td>Verify chamber and calibration</td><td>Serials, N_D,w,Co-60 (Gy/C), electrometer factor, and certificate dates.</td><td>1, 3</td><td>Use the certificate values shown in Section 1 and the electrometer factor in Section 3.</td></tr>
+<tr><td>4</td><td>Measure environmental factors</td><td>Temperature and actual station pressure in kPa (not sea-level-corrected pressure).</td><td>3</td><td>Enter station pressure in kPa.</td></tr>
+<tr><td>5</td><td>Enter chamber readings</td><td>Both polarities at reference voltage; low-voltage reading at the same reference polarity.</td><td>4</td><td>Use the readings taken at dref.</td></tr>
+<tr><td>6</td><td>Review dose and adjustment</td><td>kQ calculated directly from the 2024 SNC600c TG-51 fit, dose at dref, measured clinical PDD at dref, dose at dmax, and the projected target reading.</td><td>5, 6</td><td>Enter new readings in Section 6 to evaluate an actual adjustment.</td></tr>
+<tr><td>7</td><td>Independent verification</td><td>Compare with source data and a separate calculation before clinical use.</td><td>7</td><td>Review the beam and instrument setup.</td></tr>
+</table></div></section>
+<section class="sheet" id="sheet-references" role="tabpanel" aria-labelledby="tab-references" hidden>
+<div class="table-scroll"><table class="workbook" style="min-width:950px"><colgroup><col style="width:22%"><col style="width:48%"><col style="width:30%"></colgroup>
+<tr data-row="1"><td class="navy" colspan="3">Electron Protocol References and Formula Definitions</td></tr>
+<tr class="section"><td class="navy">Source</td><td class="navy">Application</td><td class="navy">Link</td></tr>
+<tr><td>Alissa et al., Physica Medica 117 (2024), Table 3</td><td>SNC600c TG-51 setup (cylindrical chamber center at dref): kQ = 0.8471 + 0.1260 × R50^(-0.4568). Fit evaluated with beam qualities corresponding to 5–18 MeV; independent Monte Carlo calculation and measured validation.</td><td><a href="https://www.physicamedica.com/article/S1120179723012073/pdf" target="_blank" rel="noopener">Original 2024 article</a></td></tr>
+<tr><td>Tessier, NRC IRS-2065 (2015)</td><td>Earlier independent SNC600c calculations were validated by Alissa et al.; the 2024 coefficients above are used in this calculator.</td><td><a href="https://www.sunnuclear.com/uploads/publications/Report-IRS-2065-Monte-Carlo-calculation-of-the-kQ-quality-conversion-factor-for-the-SNC600c-ionization-chamber-for-electron-beam-reference-dosimetry.pdf" target="_blank" rel="noopener">NRC report</a></td></tr>
+<tr><td>AAPM WGTG51 Report 385 (2024)</td><td>Updated electron protocol; use M × N_D,w,Co-60 × kQ with no separately measured gradient correction. SNC600c is not tabulated in its chamber-specific tables.</td><td><a href="https://aapm.onlinelibrary.wiley.com/doi/10.1002/mp.17277" target="_blank" rel="noopener">Electron addendum</a></td></tr>
+<tr><td>AAPM TG-51 (1999)</td><td>R50 = 1.029 I50 − 0.06 cm for 2 ≤ I50 ≤ 10 cm; dref = 0.6 R50 − 0.1 cm; temperature, polarity, recombination corrections.</td><td><a href="https://www.aapm.org/pubs/reports/detail.asp?docid=66" target="_blank" rel="noopener">TG-51 report</a></td></tr>
+<tr><td>AAPM Report 374 (2022)</td><td>Practical measurement guidance, effective point of measurement, station pressure, and depth-dose conversion.</td><td><a href="https://www.aapm.org/pubs/reports/detail.asp?docid=227" target="_blank" rel="noopener">Reference dosimetry guidance</a></td></tr>
+<tr><td>AAPM/IROC Ionization Chamber Registry</td><td>Check current registry before clinical implementation. SNC600c was not listed in its publicly visible electron chamber entries when this version was prepared on December 8, 2026.</td><td><a href="https://irochouston.mdanderson.org/rpc/BrachySeeds/IonChamberRegistry.htm" target="_blank" rel="noopener">Current chamber data</a></td></tr>
+<tr><td>Sun Nuclear SNC600c specifications</td><td>Manufacturer energy specification for SNC600c is 9–25 MeV for electrons; 6 MeV requires separate review.</td><td><a href="https://www.sunnuclear.com/uploads/documents/datasheets/SNC600c_022522.pdf" target="_blank" rel="noopener">Chamber datasheet</a></td></tr>
+<tr><td>Formula</td><td>M (nC) = |Mraw| × PTP × Ppol × Pion × Pelec × Pleak × Prp. Dose at dref (Gy/MU) = M × 10⁻⁹ × N_D,w,Co-60 × kQ ÷ MU. Dose at dmax (cGy/MU) = 100 × D(dref)/(PDD(dref)/100).</td><td>Report 385, Eq. (1), (9)</td></tr>
+<tr><td>Calibration coefficient</td><td>N_D,w,Co-60 = 5.135E+07 Gy/C, dated January 5, 2026. Electrometer factor 1.003, dated May 14, 2025.</td><td>Supplied calibration values</td></tr>
+</table></div></section>
+</main><script>
+/* Self-contained, single-energy TG-51 PDF report writer. No network or external scripts. */
+const TG51PDF = (() => {
+  const PAGE_W = 612, PAGE_H = 792, LEFT = 38, WIDTH = 536;
+  const C = {navy:[.09,.21,.36], ink:[.13,.17,.23], muted:[.32,.38,.45],
+    gray:[.95,.96,.97], blue:[.92,.96,.98], green:[.89,.96,.85],
+    amber:[1,.95,.83], line:[.79,.83,.87], white:[1,1,1]};
+  const safe = value => String(value == null || value === '' ? '-' : value)
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[\u00b1]/g, '+/-').replace(/[\u00d7]/g, 'x')
+    .replace(/[\u00b0]/g, ' deg ').replace(/[\u03bc\u00b5]/g, 'u')
+    .replace(/[\u2265]/g, '>=').replace(/[\u2264]/g, '<=')
+    .replace(/[^\x20-\x7e]/g, '?');
+  const lit = s => safe(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const rgb = c => c.map(n => n.toFixed(3)).join(' ');
+  const wrap = (value, width, size=8.1) => {
+    const max = Math.max(8, Math.floor(width / (size * .50)));
+    const words = safe(value).split(/\s+/); const lines=[]; let line='';
+    for(const word of words){
+      if(word.length > max){
+        if(line){lines.push(line);line='';}
+        for(let i=0;i<word.length;i+=max)lines.push(word.slice(i,i+max));
+      }else if(!line) line=word;
+      else if(line.length + 1 + word.length <= max) line+=' '+word;
+      else {lines.push(line);line=word;}
+    }
+    if(line)lines.push(line);
+    return lines.length ? lines : ['-'];
+  };
+  function create(report){
+    const pages=[]; let stream=[], top=37;
+    const cmd = x => stream.push(x);
+    const rectangle = (x,y,w,h,fill,stroke) => {
+      if(fill)cmd(`${rgb(fill)} rg ${x.toFixed(2)} ${(PAGE_H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+      if(stroke)cmd(`${rgb(stroke)} RG .45 w ${x.toFixed(2)} ${(PAGE_H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+    };
+    const text = (value,x,y,size=8.1,bold=false,color=C.ink) =>
+      cmd(`${rgb(color)} rg BT /${bold?'F2':'F1'} ${size.toFixed(2)} Tf 1 0 0 1 ${x.toFixed(2)} ${(PAGE_H-y-size).toFixed(2)} Tm (${lit(value)}) Tj ET`);
+    const footer = () => {
+      cmd(`${rgb(C.line)} RG .5 w ${LEFT} 31 m ${LEFT+WIDTH} 31 l S`);
+      text(`DRAFT FOR PHYSICIST REVIEW | ${report.source}`,LEFT,765,7.0,false,C.muted);
+      text(`Page ${pages.length+1}`,PAGE_W-70,765,7.0,false,C.muted);
+    };
+    const finishPage = () => {footer();pages.push(stream.join('\n')+'\n');stream=[];top=48;};
+    const ensure = height => {
+      if(top + height > 744){finishPage();text(`${report.title} (continued)`,LEFT,36,13,true,C.navy);top=58;}
+    };
+    rectangle(LEFT,top,WIDTH,44,C.navy);
+    text(report.title,LEFT+10,top+7,15.5,true,C.white);
+    text(report.subtitle,LEFT+10,top+28,8.1,false,C.white);
+    top+=53;
+    rectangle(LEFT+WIDTH-82,top-48,73,22,C.blue);
+    text(report.energy,LEFT+WIDTH-74,top-45,10.1,true,C.navy);
+    const col=[102,164,102,168];
+    for(const section of report.sections){
+      ensure(30 + Math.min(55,section.rows.length*20));
+      rectangle(LEFT,top,WIDTH,20,C.navy);
+      text(section.title,LEFT+8,top+4,9.3,true,C.white);
+      top+=20;
+      for(const row of section.rows){
+        const vals=row.map((v,i)=>wrap(v,col[i]-12,i%2?8.1:7.9));
+        const lines=Math.max(...vals.map(v=>v.length));
+        const height=Math.max(18,lines*10+6);
+        ensure(height);
+        let x=LEFT;
+        row.forEach((v,i)=>{
+          rectangle(x,top,col[i],height,i%2===0?C.gray:C.white,C.line);
+          vals[i].forEach((part,j)=>text(part,x+6,top+3+j*10,i%2?8.1:7.9,i%2===0,C.ink));
+          x+=col[i];
+        });
+        top+=height;
+      }
+      if(section.banner){
+        ensure(23);
+        rectangle(LEFT,top,164,23,C.gray,C.line);
+        rectangle(LEFT+164,top,WIDTH-164,23,section.banner.value==='PASS'?C.green:C.amber,C.line);
+        text(section.banner.label,LEFT+7,top+6,8,true,C.ink);
+        text(section.banner.value,LEFT+WIDTH/2+60,top+5,10,true,section.banner.value==='PASS'?[.09,.39,.17]:[.52,.34,.08]);
+        top+=23;
+      }
+      top+=6;
+    }
+    for(const note of report.notes || []){
+      const lines=wrap(note,WIDTH-10,7.7);
+      ensure(lines.length*10+4);
+      lines.forEach((part,i)=>text(part,LEFT+5,top+i*10,7.7,false,C.muted));
+      top+=lines.length*10+3;
+    }
+    ensure(27);
+    top+=7;
+    text('Reviewed by: _____________________________________    Date: __________________',LEFT+5,top,8,false,C.ink);
+    finishPage();
+    const objects=['<< /Type /Catalog /Pages 2 0 R >>','',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+    const kids=[];
+    for(const content of pages){
+      const pageId=objects.length+1, contentId=pageId+1;
+      kids.push(`${pageId} 0 R`);
+      objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`);
+      objects.push(`<< /Length ${content.length} >>\nstream\n${content}endstream`);
+    }
+    objects[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+    let pdf='%PDF-1.4\n%TG51\n';const offsets=[0];
+    for(let i=0;i<objects.length;i++){
+      offsets.push(pdf.length);
+      pdf+=`${i+1} 0 obj\n${objects[i]}\nendobj\n`;
+    }
+    const xref=pdf.length;
+    pdf+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+    for(let i=1;i<offsets.length;i++)pdf+=`${String(offsets[i]).padStart(10,'0')} 00000 n \n`;
+    pdf+=`trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+    return new TextEncoder().encode(pdf);
+  }
+  function download(report,filename){
+    const bytes=create(report);
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    const link=document.createElement('a');
+    link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  return {create,download};
+})();
+
+</script><script>
+'use strict';
+// December 8 TrueBeam electron measurements, independently review before clinical use.
+const baselineMeasurements = {"schema":"rcg-tg51-electron-measurements","version":1,"savedAt":"2026-12-08T23:32:56.756Z","activeMachine":"TrueBeam","selectedTab":"tab-16","states":{"TrueBeam":{"6":{"B5":"ABCS-GV","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"21","C22":"91.9","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","C13":"2.33","F10":"100","C34-0":"-18.76","C34-1":"-18.78","C34-2":"-18.79","C35-0":"18.80","C35-1":"18.80","C35-2":"18.80","C36-0":"-18.59","C36-1":"-18.59","C36-2":"-18.59","C37-0":"-18.76","C37-1":"-18.76","C37-2":"-18.76","F5":"2026-12-08","manualRaw":{},"manualAdjustment":{},"measurementEdited":true,"pddSignature":"2.33|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{"C34-1":true,"C34-2":true},"adjustmentEdited":false},"9":{"B5":"ABCS-GV","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"21","C22":"91.9","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","C13":"3.54","F10":"100","C34-0":"-19.02","C34-1":"-19.02","C34-2":"-19.02","C35-0":"19.05","C35-1":"19.04","C35-2":"19.03","C36-0":"-18.83","C36-1":"-18.81","C36-2":"-18.83","C37-0":"-19.02","C37-1":"-19.02","C37-2":"-19.02","F5":"2026-12-08","manualRaw":{},"manualAdjustment":{},"measurementEdited":true,"pddSignature":"3.54|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{"C34-1":true,"C35-1":true,"C35-2":true,"C36-1":true},"adjustmentEdited":false},"12":{"B5":"ABCS-GV","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"21","C22":"91.9","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","C13":"4.93","F10":"100","C34-0":"-19.17","C34-1":"-19.17","C34-2":"-19.17","C35-0":"19.21","C35-1":"19.20","C35-2":"19.19","C36-0":"-18.97","C36-1":"-18.97","C36-2":"-18.95","C37-0":"-19.17","C37-1":"-19.17","C37-2":"-19.17","F5":"2026-12-08","manualRaw":{},"manualAdjustment":{},"measurementEdited":true,"pddSignature":"4.93|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{"C35-1":true,"C35-2":true,"C36-2":true},"adjustmentEdited":false},"16":{"B5":"ABCS-GV","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"21","C22":"91.9","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","C13":"6.55","F10":"99.9","C34-0":"-19.35","C34-1":"-19.35","C34-2":"-19.35","C35-0":"19.38","C35-1":"19.36","C35-2":"19.37","C36-0":"-19.13","C36-1":"-19.13","C36-2":"-19.13","C37-0":"-19.35","C37-1":"-19.35","C37-2":"-19.35","F5":"2026-12-08","manualRaw":{},"manualAdjustment":{},"measurementEdited":true,"pddSignature":"6.55|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{"C35-1":true,"C35-2":true},"adjustmentEdited":false}},"EDGE":{"6":{"B5":"ABCS-Tucson","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"22","C22":"91.58","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","F5":"2026-12-08","C13":"","F10":"","C34-0":"-18.80","C34-1":"-18.80","C34-2":"-18.80","C35-0":"18.80","C35-1":"18.80","C35-2":"18.80","C36-0":"-18.80","C36-1":"-18.80","C36-2":"-18.80","manualRaw":{},"manualAdjustment":{},"measurementEdited":false,"C37-0":"-18.80","C37-1":"-18.80","C37-2":"-18.80","pddSignature":"|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{},"adjustmentEdited":false},"9":{"B5":"ABCS-Tucson","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"22","C22":"91.58","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","F5":"2026-12-08","C13":"","F10":"","C34-0":"","C34-1":"","C34-2":"","C35-0":"","C35-1":"","C35-2":"","C36-0":"","C36-1":"","C36-2":"","manualRaw":{},"manualAdjustment":{},"measurementEdited":false,"pddSignature":"|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{},"adjustmentEdited":false},"12":{"B5":"ABCS-Tucson","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"22","C22":"91.58","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","F5":"2026-12-08","C13":"","F10":"","C34-0":"","C34-1":"","C34-2":"","C35-0":"","C35-1":"","C35-2":"","C36-0":"","C36-1":"","C36-2":"","manualRaw":{},"manualAdjustment":{},"measurementEdited":false,"pddSignature":"|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{},"adjustmentEdited":false},"16":{"B5":"ABCS-Tucson","B6":"Carlos A Caballero","B7":"SNC 1047 / SNC600c","D7":"S/N 252944005","F7":"SNC PC Electrometer S/N 253583003","B8":"5.135e+07","F8":"2026-01-05","F18":"2025-05-14","B9":"10 \u00d7 10 cm\u00b2","D9":"Open","F9":"100","F6":"100","C21":"22","C22":"91.58","C26":"1.003","C27":"1","C28":"1","C32":"300","C33":"150","C48":"1","F5":"2026-12-08","C13":"","F10":"","C34-0":"","C34-1":"","C34-2":"","C35-0":"","C35-1":"","C35-2":"","C36-0":"","C36-1":"","C36-2":"","manualRaw":{},"manualAdjustment":{},"measurementEdited":false,"pddSignature":"|10 \u00d7 10 cm\u00b2|Open|100","manualReadings":{},"adjustmentEdited":false}}}};
+const energies = ['6', '9', '12', '16'];
+const machines = ['TrueBeam', 'EDGE'];
+const serials = {TrueBeam:'S/N 4631', EDGE:'S/N 4874'};
+const base = {
+  B5:'ABCS-GV', B6:'Carlos A Caballero', B7:'SNC 1047 / SNC600c',
+  D7:'S/N 252944005', F7:'SNC PC Electrometer S/N 253583003',
+  B8:'5.135e+07', F8:'2026-01-05', F18:'2025-05-14',
+  B9:'10 × 10 cm²', D9:'Open', F9:'100', F6:'100',
+  C21:'22', C22:'91.58', C26:'1.003', C27:'1', C28:'1',
+  C32:'300', C33:'150', C48:'1'
+};
+const record = {
+  '6': {C13:'2.33', F10:'100',
+    'C34-0':'-18.80','C34-1':'-18.80','C34-2':'-18.80',
+    'C35-0':'18.80','C35-1':'18.80','C35-2':'18.80',
+    'C36-0':'-18.80','C36-1':'-18.80','C36-2':'-18.80'},
+  '9': {C13:'3.54', F10:'100',
+    'C34-0':'-19.10','C34-1':'-19.10','C34-2':'-19.10',
+    'C35-0':'19.10','C35-1':'19.10','C35-2':'19.10',
+    'C36-0':'-19.10','C36-1':'-19.10','C36-2':'-19.10'},
+  '12': {C13:'4.93', F10:'100',
+    'C34-0':'-19.30','C34-1':'-19.30','C34-2':'-19.30',
+    'C35-0':'19.30','C35-1':'19.30','C35-2':'19.30',
+    'C36-0':'-19.30','C36-1':'-19.30','C36-2':'-19.30'},
+  '16': {C13:'6.55', F10:'99.9',
+    'C34-0':'-19.50','C34-1':'-19.50','C34-2':'-19.50',
+    'C35-0':'19.50','C35-1':'19.50','C35-2':'19.50',
+    'C36-0':'-19.50','C36-1':'-19.50','C36-2':'-19.50'}
+};
+const now = new Date();
+const localToday = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+const firstRaw = values => Object.fromEntries([0,1,2].map(i=>[`C37-${i}`,values['C34-0']||'']));
+const depthSignature=s=>[s.C13,s.B9,s.D9,s.F9].join('|');
+const states = Object.fromEntries(machines.map(machine => [machine,
+  Object.fromEntries(energies.map(energy => [energy, machine==='TrueBeam'
+    ? {...base,...record[energy],...firstRaw(record[energy]),F5:localToday,manualRaw:{},manualAdjustment:{},copyLocks:{},measurementEdited:false,pddSignature:depthSignature({...base,...record[energy]})}
+    : {...base,B5:'ABCS-Tucson',F5:localToday,C13:'',F10:'',
+       'C34-0':'','C34-1':'','C34-2':'','C35-0':'','C35-1':'','C35-2':'',
+       'C36-0':'','C36-1':'','C36-2':'',manualRaw:{},manualAdjustment:{},copyLocks:{},measurementEdited:false}
+  ]))]));
+for(const energy of energies){
+  if(energy==='6')Object.assign(states.EDGE[energy],{
+    ...Object.fromEntries([0,1,2].flatMap(i=>[[`C34-${i}`,'-18.80'],[`C35-${i}`,'18.80'],[`C36-${i}`,'-18.80']])),
+    ...firstRaw(record['6'])
+  });
+  states.EDGE[energy].pddSignature=depthSignature(states.EDGE[energy]);
+}
+for(const energy of energies){
+  Object.assign(states.TrueBeam[energy],baselineMeasurements.states.TrueBeam[energy]);
+  // No EDGE measurements were supplied in the TrueBeam export.
+  for(const key of Object.keys(states.EDGE[energy]))
+    if(/^C(?:34|35|36|37)-[012]$/.test(key))states.EDGE[energy][key]='';
+}
+let activeMachine='TrueBeam';
+let selectedTab='tab-6';
+const initialStates=JSON.parse(JSON.stringify(states));
+const storageKey='rcgphysics.tg51.electron.measurements.v1.5.20261208';
+const saveStatus=document.getElementById('save-status');
+function savedBundle(){return {schema:'rcg-tg51-electron-measurements',version:1,
+  savedAt:new Date().toISOString(),activeMachine,selectedTab,states};}
+function persistMeasurements(){try{
+  localStorage.setItem(storageKey,JSON.stringify(savedBundle()));
+  saveStatus.textContent=`Saved in this browser: ${new Date().toLocaleString()}`;
+}catch(_){saveStatus.textContent='Browser autosave unavailable; use Export measurements.';}}
+function restoreBundle(bundle){
+  if(!bundle||bundle.schema!=='rcg-tg51-electron-measurements'||bundle.version!==1||
+      !bundle.states||typeof bundle.states!=='object')throw new Error('This is not a compatible electron measurement file.');
+  for(const machine of machines)for(const energy of energies){
+    const clean=JSON.parse(JSON.stringify(initialStates[machine][energy]));
+    const saved=bundle.states[machine]?.[energy];
+    if(saved&&typeof saved==='object'){
+      const keys=[...Object.keys(clean).filter(k=>typeof clean[k]==='string'),
+        'ADJ-0','ADJ-1','ADJ-2'];
+      for(const key of keys){
+        const value=saved[key];
+        if((typeof value==='string'||typeof value==='number')&&String(value).length<=500)
+          clean[key]=String(value);
+      }
+      for(const map of ['manualRaw','manualReadings','manualAdjustment']){
+        clean[map]={};
+        for(const key of [...Object.keys(clean).filter(k=>/^C(?:34|35|36|37)-[012]$/.test(k)),
+          'ADJ-0','ADJ-1','ADJ-2'])
+          if(saved[map]?.[key]===true)clean[map][key]=true;
+      }
+      clean.copyLocks={};
+      for(const key of [...Object.keys(clean).filter(k=>/^C(?:34|35|36|37)-[012]$/.test(k)),
+        'ADJ-0','ADJ-1','ADJ-2'])
+        if(saved.copyLocks?.[key]===true)clean.copyLocks[key]=true;
+      clean.measurementEdited=saved.measurementEdited===true;
+      clean.adjustmentEdited=saved.adjustmentEdited===true;
+      if(!clean.adjustmentEdited)for(const i of [0,1,2])delete clean[`ADJ-${i}`];
+    }
+    clean.B5=machine==='EDGE'?'ABCS-Tucson':'ABCS-GV';
+    states[machine][energy]=clean;
+  }
+  activeMachine=machines.includes(bundle.activeMachine)?bundle.activeMachine:'TrueBeam';
+  selectedTab=/^tab-(6|9|12|16|instructions|references)$/.test(bundle.selectedTab)
+    ?bundle.selectedTab:'tab-6';
+  if(activeMachine==='EDGE'&&selectedTab==='tab-16')selectedTab='tab-12';
+}
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const td=(kind,text,coord='',span=1)=>`<td class="${kind}"${coord?` data-coordinate="${coord}"`:''}${span>1?` colspan="${span}"`:''}>${text}</td>`;
+const field=(key,type='number',label=key)=>`<input data-cell="${key}" aria-label="${esc(label)}" type="${type}"${type==='number'?' step="any"':''}>`;
+const out=(key)=>`<output data-out="${key}">—</output>`;
+const chk=(key)=>`<output data-check="${key}">—</output>`;
+const row=(label,symbol,value='',unit='',result='',note='',r='')=>`<tr${r?` data-row="${r}"`:''}>${td('label bold',label,'A'+r)}${td('label',symbol,'B'+r)}${td('entry',value,'C'+r)}${td('entry',unit,'D'+r)}${td('computed',result,'E'+r)}${td('label',note,'F'+r)}</tr>`;
+const fixedRow=(label,symbol,value,unit,note,r)=>`<tr data-row="${r}">${td('label bold',label,'A'+r)}${td('label',symbol,'B'+r)}${td('plain',value,'C'+r)}${td('entry',unit,'D'+r)}${td('computed','','E'+r)}${td('label',note,'F'+r)}</tr>`;
+const section=(label,e)=>`<tr class="spacer"><td colspan="6"></td></tr><tr class="section">${td('navy',`<div class="section-heading"><span>${label}</span><span class="energy-tag">${e} MeV</span></div>`,'',6)}</tr><tr>${['Parameter','Symbol','Entered value','Units','Calculated value','Notes'].map(x=>td('subtitle bold',x)).join('')}</tr>`;
+const readings=(key,label)=>`<div class="readings">${[0,1,2].map(i=>`<input data-reading="${key}-${i}" aria-label="${esc(label)} reading ${i+1}" type="number" step="any">`).join('')}</div>`;
+const header=`<colgroup><col style="width:22%"><col style="width:15%"><col style="width:16%"><col style="width:9%"><col style="width:15%"><col style="width:23%"></colgroup>`;
+function beamHtml(e){
+ return `<section class="sheet" data-energy="${e}" id="sheet-${e}" role="tabpanel" aria-labelledby="tab-${e}"${e==='6'?'':' hidden'}>
+  <div class="energy-unavailable" hidden>16 MeV is not available on EDGE.</div>
+  <div class="table-scroll"><table class="workbook" style="min-width:1150px">${header}
+  <tr data-row="1">${td('navy',`AAPM TG-51 Electron Reference Dosimetry Calculator v1.8 — ${e} MeV`,'',6)}</tr>
+  <tr>${td('subtitle',`Electron-only • Alissa et al. (2024) SNC600c kQ • AAPM Report 385 dose formalism`,'',6)}</tr>
+  ${section('1. Identification and Reference Setup',e)}
+  <tr>${td('label bold','Facility')}${td('entry',`<input data-cell="B5" aria-label="Facility" type="text" readonly>`)}${td('label bold','Machine')}${td('entry',`<select data-cell="D5" aria-label="Machine"><option>TrueBeam</option><option>EDGE</option></select>`)}${td('label bold','Measurement date')}${td('entry',field('F5','date','Measurement date'))}</tr>
+  <tr>${td('label bold','Physicist')}${td('entry',field('B6','text','Physicist'))}${td('label bold','Nominal energy')}${td('entry',`${e} MeV`)}${td('label bold','MU delivered')}${td('entry',field('F6','number','MU delivered'))}</tr>
+  <tr>${td('label bold','Chamber model')}${td('entry',field('B7','text','Chamber model'))}${td('label bold','Chamber serial')}${td('entry',field('D7','text','Chamber serial'))}${td('label bold','Electrometer')}${td('entry',field('F7','text','Electrometer model and serial'))}</tr>
+  <tr>${td('label bold','Calibration coefficient N_D,w,Co-60')}${td('entry',field('B8','number','Chamber calibration coefficient in Gy per C'))}${td('label bold','Units')}${td('entry','Gy/C')}${td('label bold','Chamber calibration date')}${td('entry',field('F8','date','Chamber calibration date'))}</tr>
+  <tr>${td('label bold','Applicator / cone')}${td('entry',field('B9','text','Applicator'))}${td('label bold','Insert')}${td('entry',field('D9','text','Insert'))}${td('label bold','SSD (cm)')}${td('entry',field('F9','number','SSD in cm'))}</tr>
+  <tr>${td('label bold','Reference geometry')}${td('entry','Water phantom; verify 10 × 10 cm² reference field')}${td('label bold','Machine serial')}${td('computed',out('SERIAL'))}${td('label bold','Clinical PDD at dref from measured electron PDD (%)')}${td('entry',field('F10','number','Clinical PDD at dref in percent from measured electron PDD tables'))}</tr>
+  ${section('2. Electron Beam Quality and Reference Depth',e)}
+  ${row('Measured ionization half-value depth','I₅₀',field('C13','number','I50 in cm'),'cm','','Correct ionization depth scan for the chamber EPOM.','13')}
+  ${row('Electron beam quality','R₅₀','','cm',out('R50'),'1.029 × I₅₀ − 0.06 cm for 2 ≤ I₅₀ ≤ 10 cm.','14')}
+  ${row('Reference depth','dref','','cm',out('DREF'),'0.6 × R₅₀ − 0.1 cm; position cylindrical chamber center here.','15')}
+  ${row('Clinical PDD at dref','PDD(dref)','','%',out('PDD'),'Linked from Section 1; recheck if I₅₀ or setup changes.','16')}
+  ${row('Direct SNC600c beam-quality factor','kQ','','',out('KQ'),'Alissa et al. (2024), TG-51 Table 3: 0.8471 + 0.1260 × R₅₀⁻⁰·⁴⁵⁶⁸.','17')}
+  ${section('3. Environmental and Instrument Corrections',e)}
+  ${row('Electrometer calibration date','',field('F18','date','Electrometer calibration date'),'','','Electrometer calibration date.','18')}
+  ${row('Temperature','T',field('C21','number','Temperature in Celsius'),'°C','','Near chamber.','21')}
+  ${row('Pressure','P',field('C22','number','Station pressure in kPa'),'kPa','','Use measured station pressure; no sea-level correction.','22')}
+  ${fixedRow('Reference temperature','T₀','22','°C','Calibration-laboratory reference.','23')}
+  ${fixedRow('Reference pressure','P₀','101.33','kPa','Calibration-laboratory reference.','24')}
+  ${row('Temperature-pressure correction','P_TP','','',out('PTP'),'[(273.2+T)/(273.2+T₀)] × (P₀/P).','25')}
+  ${row('Electrometer correction','Pelec',field('C26','number','Electrometer correction'),' ',out('PELEC'),'From current electrometer calibration.','26')}
+  ${row('Leakage correction','Pleak',field('C27','number','Leakage correction'),' ',out('PLEAK'),'Measured leakage correction.','27')}
+  ${row('Radial profile correction','Prp',field('C28','number','Radial profile correction'),' ',out('PRP'),'Radial profile correction.','28')}
+  ${section('4. Ion-Chamber Readings and Corrections at dref',e)}
+  ${row('Reference voltage magnitude','V_H',field('C32','number','Reference voltage magnitude'),'V','','Normal collecting voltage.','32')}
+  ${row('Reduced voltage magnitude','V_L',field('C33','number','Reduced voltage magnitude'),'V','','Typically V_H / V_L ≥ 2.','33')}
+  ${row('Reading at + polarity +300 V','M_+',readings('C34','Positive polarity'),'nC',out('MPLUS'),'Positive-polarity readings also fill unedited M_raw cells.','34')}
+  ${row('Reading at − polarity −300 V','M_−',readings('C35','Negative polarity'),'nC',out('MMINUS'),'Average reference-voltage reading, negative polarity (−).','35')}
+  ${row('Reading at reduced voltage +150 V','M_L',readings('C36','Reduced positive polarity'),'nC',out('MLOW'),'Same positive polarity (+) as M_raw.','36')}
+  ${row('Reference-polarity reading +300 V','M_raw',readings('C37','Reference-polarity raw'),'nC',out('MRAW'),'Raw reading at the calibration polarity, positive (+).','37')}
+  ${row('Polarity correction','P_pol','','',out('PPOL'),'(|M+|+|M−|)/(2|Mraw|).','38')}
+  ${row('Ion recombination correction','Pion','','',out('PION'),'Two-voltage method for pulsed beams.','39')}
+  ${row('Corrected chamber reading','M','','nC',out('MCORR'),'|Mraw| × PTP × Ppol × Pion × Pelec × Pleak × Prp.','40')}
+  ${section('5. Absorbed Dose to Water',e)}
+  ${row('N_D,w,Co-60','N_D,w','','Gy/C',out('NDW'),'Linked from Section 1.','44')}
+  ${row('Direct beam-quality factor','kQ','','',out('KQ2'),'Linked from Section 2.','45')}
+  ${row('Absorbed dose at dref','Dw,Q(dref)','','Gy/MU',out('DREF_GY'),'M [nC] × 10⁻⁹ × N_D,w × kQ / MU.','46')}
+  ${row('Absorbed dose at dmax','Dw,Q(dmax)','','cGy/MU',out('DMAX'),'100 × D(dref) / [PDD(dref)/100].','47')}
+  ${row('Expected calibration','',''+field('C48','number','Expected dose per MU'),'cGy/MU',out('EXPECTED'),'Institutional target.','48')}
+  ${row('Difference from expected','','','%',out('DIFF'),'(Calculated − expected)/expected × 100.','49')}
+  ${row('Numerical tolerance','','','',out('DOSE_STATUS'),'PASS when |difference| ≤ 0.5%.','50')}
+  ${row('Overall review status','','','',out('FINAL_STATUS'),'Includes the dose and measurement checks after new readings are entered.','51')}
+  <tr class="section">${td('navy',`<div class="section-heading">${out('ADJ_HEADING')}<span class="energy-tag">${e} MeV</span></div>`,'',6)}</tr>
+  <tr>${['Parameter','Symbol','Entered value','Units','Calculated value','Notes'].map(x=>td('subtitle bold',x)).join('')}</tr>
+  ${row('Target reference reading','M_target','','nC',out('TARGET'),'Projected target based on the current M_raw and expected calibration.','55')}
+  ${row('New reading at dref','M_new',readings('ADJ','Adjustment'),'nC',out('NEW_AVG'),'Enter any nC reading to fill unedited peers; copied values remain provisional.','56')}
+  ${row('Adjusted dose at dmax','Dw,Q(dmax)','','cGy/MU',out('ADJ_DMAX'),'Uses the same corrections and clinical PDD; provisional until three measured readings.','57')}
+  ${row('Adjusted difference','','','%',out('ADJ_DIFF'),'Compared with institutional target.','58')}
+  ${row('Adjusted numerical tolerance','','','',out('ADJ_STATUS'),'Requires three independently entered adjustment readings within 1% of each other.','59')}
+  ${section('7. Automated Reasonableness Checks',e)}
+  <tr>${td('subtitle bold','Check')}${td('subtitle bold','Result')}${td('subtitle bold','Interpretation','',4)}</tr>
+  ${[
+     ['R50','Report 385 covers R50 = 1.70–8.70 cm.'],
+     ['FIT','2024 SNC600c fit: R50 within the investigated 5–18 MeV beam-quality span (about 2.09–7.71 cm).'],
+     ['PDD','Clinical PDD corresponds to the current dref and reference setup.'],
+     ['PTP','Station pressure and temperature must yield a positive finite PTP; altitude is not itself an error.'],
+     ['POL','Electron Ppol should remain within 2% of unity; confirm measured polarity.'],
+     ['ION','Pion should be ≥1; unusually large values require review.'],
+     ['TWO VOLTAGE','Reference- and reduced-voltage readings need independent measurements. Identical triplicates require review.'],
+     ['REPEATS','After chamber stabilization, each set of three readings should agree within ±0.1% of its mean.'],
+     ['VOLT','Voltage ratio ≥2; reference and reduced-voltage signs must match.'],
+     ['SETUP','Positive MU, valid N_D,w and PDD, and positive instrument factors.']
+   ].map(([key,description])=>`<tr>${td('label bold',key)}${td('result',chk(key))}${td('label',description,'',4)}</tr>`).join('')}
+  </table>
+  </div></section>`;
+}
+document.getElementById('beam-panels').innerHTML=energies.map(beamHtml).join('');
+const panels=[...document.querySelectorAll('.sheet[data-energy]')];
+const num=(state,key)=>state[key]===''||state[key]==null?NaN:Number(state[key]);
+const div=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&b!==0?a/b:NaN;
+const mul=(...xs)=>xs.every(Number.isFinite)?xs.reduce((a,b)=>a*b,1):NaN;
+function mean(state,key){const a=[0,1,2].map(i=>num(state,`${key}-${i}`)).filter(x=>Number.isFinite(x)&&x!==0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;}
+const finite=x=>Number.isFinite(x);
+const verdict=(ok,present)=>present?(ok?'OK':'CHECK'):'—';
+function calculate(state,energy){
+  const n=key=>num(state,key), r={};
+  r.SERIAL=serials[activeMachine];
+  const i50=n('C13');
+  r.R50=i50>=2&&i50<=10?1.029*i50-.06:i50>10?1.059*i50-.37:NaN;
+  r.DREF=finite(r.R50)?.6*r.R50-.1:NaN;
+  r.KQ=finite(r.R50)&&r.R50>0?.8471+.1260*Math.pow(r.R50,-.4568):NaN;
+  r.KQ2=r.KQ; r.PDD=n('F10');r.PTP=mul(div(273.2+n('C21'),273.2+22),div(101.33,n('C22')));
+  r.PELEC=n('C26');r.PLEAK=n('C27');r.PRP=n('C28');
+  r.MPLUS=mean(state,'C34');r.MMINUS=mean(state,'C35');r.MLOW=mean(state,'C36');r.MRAW=mean(state,'C37');
+  r.PPOL=div(Math.abs(r.MPLUS)+Math.abs(r.MMINUS),2*Math.abs(r.MRAW));
+  const ratio=div(n('C32'),n('C33'));
+  r.PION=div(1-ratio,div(Math.abs(r.MRAW),Math.abs(r.MLOW))-ratio);
+  r.MCORR=mul(Math.abs(r.MRAW),r.PTP,r.PPOL,r.PION,r.PELEC,r.PLEAK,r.PRP);
+  r.NDW=n('B8');r.DREF_GY=div(mul(r.MCORR,1e-9,r.NDW,r.KQ),n('F6'));
+  r.DMAX=div(100*r.DREF_GY,div(r.PDD,100));r.EXPECTED=n('C48');
+  r.DIFF=100*div(r.DMAX-r.EXPECTED,r.EXPECTED);
+  r.DOSE_STATUS=!state.measurementEdited?'—':finite(r.DIFF)?Math.abs(r.DIFF)<=.5?'PASS':'REVIEW':'INCOMPLETE';
+  r.TARGET=mul(r.MRAW,div(r.EXPECTED,r.DMAX));
+  r.NEW_AVG=state.adjustmentEdited?mean(state,'ADJ'):r.TARGET;
+  r.ADJ_DMAX=div(mul(Math.abs(r.NEW_AVG),r.PTP,r.PPOL,r.PION,r.PELEC,r.PLEAK,r.PRP,1e-9,r.NDW,r.KQ,100),mul(n('F6'),div(r.PDD,100)));
+  r.ADJ_DIFF=100*div(r.ADJ_DMAX-r.EXPECTED,r.EXPECTED);
+  const adjusted=[0,1,2].map(i=>n(`ADJ-${i}`));
+  const measuredAdjustment=adjusted.every((x,i)=>finite(x)&&x!==0&&state.manualAdjustment?.[`ADJ-${i}`]===true);
+  const adjustedMagnitudes=adjusted.map(Math.abs);
+  const adjustedMean=adjustedMagnitudes.reduce((a,b)=>a+b,0)/3;
+  const consistentAdjustment=adjusted.every(x=>finite(x)&&x!==0&&Math.sign(x)===Math.sign(adjusted[0]))&&
+    (Math.max(...adjustedMagnitudes)-Math.min(...adjustedMagnitudes))/adjustedMean<=.01;
+  const stableAdjustment=measuredAdjustment&&consistentAdjustment;
+  r.ADJ_STATUS=!state.adjustmentEdited?(r.DOSE_STATUS==='PASS'?'NO Need':'Awaiting new reading'):
+    !measuredAdjustment?'Awaiting 3 readings':!stableAdjustment?'CHECK READINGS':
+    finite(r.ADJ_DIFF)?Math.abs(r.ADJ_DIFF)<=.5?'PASS':'REVIEW':'INCOMPLETE';
+  // Copied values can show a provisional dose; only three measured values can pass.
+  if(state.adjustmentEdited&&!consistentAdjustment)r.ADJ_DMAX=r.ADJ_DIFF=NaN;
+  r.ADJ_HEADING=r.DOSE_STATUS==='PASS'?'6. Adjustment: NO Need (section 5 PASS)':
+    '6. Adjustment: Needed when section 5 does not PASS';
+  const allSetup= n('F6')>0&&n('B8')>0&&r.PDD>0&&r.PDD<=100&&r.EXPECTED>0&&
+    n('F9')>=90&&n('F9')<=110&&r.PELEC>0&&r.PLEAK>0&&r.PRP>0;
+  const distinctVoltageReadings=[0,1,2].some(i=>finite(n(`C37-${i}`))&&finite(n(`C36-${i}`))&&
+    Math.abs(n(`C37-${i}`)-n(`C36-${i}`))>1e-9);
+  const repeatGroups=['C34','C35','C36','C37'];
+  const stableTriplicates=repeatGroups.every(key=>{
+    const a=[0,1,2].map(i=>n(`${key}-${i}`)),m=a.reduce((x,y)=>x+y,0)/3;
+    return a.every(finite)&&finite(m)&&m!==0&&a.every(x=>Math.abs(x-m)/Math.abs(m)<=.001);
+  });
+  r.checks={
+    R50:verdict(r.R50>=1.7&&r.R50<=8.7,finite(r.R50)),
+    FIT:verdict(r.R50>=2.091&&r.R50<=7.711,finite(r.R50)),
+    PDD:verdict(state.pddSignature===depthSignature(state),finite(r.PDD)&&finite(r.R50)),
+    PTP:verdict(r.PTP>0,finite(r.PTP)),
+    POL:verdict(Math.abs(r.PPOL-1)<.02,finite(r.PPOL)),
+    ION:verdict(r.PION>=1&&r.PION<=1.05,finite(r.PION)),
+    'TWO VOLTAGE':verdict(distinctVoltageReadings,finite(r.MRAW)&&finite(r.MLOW)),
+    REPEATS:verdict(stableTriplicates,finite(r.MRAW)&&finite(r.MLOW)),
+    VOLT:verdict(ratio>=2&&Math.sign(r.MRAW)===Math.sign(r.MLOW)&&Math.sign(r.MPLUS)===-Math.sign(r.MMINUS),
+      finite(ratio)&&finite(r.MRAW)&&finite(r.MLOW)&&finite(r.MMINUS)),
+    SETUP:verdict(allSetup,finite(r.PDD)&&finite(r.EXPECTED))
+  };
+  if(!state.measurementEdited)for(const key of Object.keys(r.checks))r.checks[key]='—';
+  r.FINAL_STATUS=!state.measurementEdited?'—':r.DOSE_STATUS==='INCOMPLETE'?'INCOMPLETE':
+    Object.values(r.checks).some(x=>x!=='OK')?'REVIEW':
+    r.ADJ_STATUS==='PASS'?'PASS':r.DOSE_STATUS;
+  return r;
+}
+function formatted(key,value){
+  if(typeof value==='string')return value;
+  if(!finite(value))return '—';
+  if(key==='NDW'){
+    const [mantissa,exponent]=value.toExponential(3).split('e');
+    return `${mantissa}E${Number(exponent)<0?'-':'+'}${String(Math.abs(Number(exponent))).padStart(2,'0')}`;
+  }
+  if(['R50','DREF'].includes(key))return value.toFixed(4);
+  if(['KQ','KQ2'].includes(key))return value.toFixed(6);
+  if(['MPLUS','MMINUS','MLOW','MRAW','NEW_AVG','TARGET','MCORR'].includes(key))return value.toFixed(4);
+  if(['DREF_GY'].includes(key))return value.toFixed(6);
+  if(['DMAX','EXPECTED','ADJ_DMAX'].includes(key))return value.toFixed(4);
+  if(['DIFF','ADJ_DIFF'].includes(key))return value.toFixed(2);
+  if(key==='PDD')return value.toFixed(1);
+  return value.toFixed(5);
+}
+function savePanel(panel){const s=states[activeMachine][panel.dataset.energy];
+  for(const el of panel.querySelectorAll('[data-cell]'))if(el.dataset.cell!=='D5')s[el.dataset.cell]=el.value;
+  for(const el of panel.querySelectorAll('[data-reading]'))
+    if(!el.dataset.reading.startsWith('ADJ-')||s.adjustmentEdited)s[el.dataset.reading]=el.value;
+}
+function showPanel(panel){const e=panel.dataset.energy,s=states[activeMachine][e];
+  panel.querySelector('[data-cell="D5"]').value=activeMachine;
+  for(const el of panel.querySelectorAll('[data-cell]'))if(el.dataset.cell!=='D5'&&document.activeElement!==el)el.value=s[el.dataset.cell]??'';
+  const r=calculate(s,e);
+  for(const el of panel.querySelectorAll('[data-reading]'))if(document.activeElement!==el){
+    el.value=el.dataset.reading.startsWith('ADJ-')&&!s.adjustmentEdited
+      ? finite(r.TARGET)?r.TARGET.toFixed(4):''
+      : s[el.dataset.reading]??'';
+  }
+  const unavailable=activeMachine==='EDGE'&&e==='16';
+  panel.classList.toggle('is-unavailable',unavailable);
+  panel.querySelector('.energy-unavailable').hidden=!unavailable;
+  for(const el of panel.querySelectorAll('input:not([data-cell="D5"])'))el.disabled=unavailable;
+  const tab=document.getElementById(`tab-${e}`);tab.classList.toggle('is-unavailable',unavailable);tab.setAttribute('aria-disabled',String(unavailable));
+  for(const el of panel.querySelectorAll('[data-out]')){const value=r[el.dataset.out];el.textContent=formatted(el.dataset.out,value);
+    el.classList.toggle('status-pass',value==='PASS'||value==='OK');
+    el.classList.toggle('status-review',value==='REVIEW'||value==='CHECK'||value==='CHECK READINGS');
+    el.classList.toggle('status-wait',value==='INCOMPLETE'||value==='Awaiting 3 readings');
+  }
+  for(const el of panel.querySelectorAll('[data-check]')){const value=r.checks[el.dataset.check];el.textContent=value;el.classList.toggle('status-pass',value==='OK');el.classList.toggle('status-review',value==='CHECK');}
+}
+function selectMachine(machine){if(machine===activeMachine)return;
+  panels.forEach(savePanel);activeMachine=machine;
+  const selected=document.querySelector('.tabs button[aria-selected="true"]');
+  if(machine==='EDGE'&&selected.id==='tab-16')document.getElementById('tab-12').click();
+  panels.forEach(showPanel);
+  persistMeasurements();
+}
+const machineShared=new Set(['B6','B7','D7','F7','B8','F8','F18','B9','D9','F9','C21','C22','C26','C27','C28','C48']);
+panels.forEach(panel=>{
+  panel.addEventListener('input',event=>{
+    const el=event.target;if(el.dataset.cell==='D5'){selectMachine(el.value);return;}
+    const s=states[activeMachine][panel.dataset.energy];
+    const reading=el.dataset.reading;
+    const firstAdjustment=reading?.startsWith('ADJ-')&&!s.adjustmentEdited;
+    savePanel(panel);
+    if(el.dataset.cell==='F5')s.copyLocks={};
+    if(firstAdjustment){s.adjustmentEdited=true;s.measurementEdited=true;}
+    if(reading){
+      s[reading]=el.value;
+      const [cell,index]=reading.split('-');
+      s.manualReadings??={};
+      s.copyLocks??={};
+      s.manualReadings[reading]=true;
+      s.copyLocks[reading]=true;
+      if(cell==='C37')s.manualRaw[reading]=true;
+      if(cell==='ADJ')s.manualAdjustment[reading]=true;
+      for(const suffix of ['0','1','2']){
+        if(suffix===index)continue;
+        const peer=`${cell}-${suffix}`;
+        if(!s.copyLocks[peer]){
+          s[peer]=el.value;
+          s.manualReadings[peer]=false;
+          if(cell==='C37')s.manualRaw[peer]=false;
+          if(cell==='ADJ')s.manualAdjustment[peer]=false;
+        }
+      }
+      if(cell==='C34')for(const i of [0,1,2]){
+        const raw=`C37-${i}`;
+        if(!s.copyLocks[raw]){
+          s[raw]=s[`C34-${i}`];
+          s.manualRaw[raw]=false;
+          s.manualReadings[raw]=false;
+        }
+      }
+      if(cell!=='ADJ')s.measurementEdited=true;
+    }
+    if(['C13','F10','C21','C22','F6','B8','C26','C27','C28','C32','C33','C48'].includes(el.dataset.cell))s.measurementEdited=true;
+    if(el.dataset.cell==='F10')s.pddSignature=depthSignature(s);
+    if(machineShared.has(el.dataset.cell))for(const other of panels){
+      if(other===panel)continue;
+      states[activeMachine][other.dataset.energy][el.dataset.cell]=el.value;
+    }
+    panels.forEach(showPanel);
+    persistMeasurements();
+  });
+  panel.addEventListener('change',event=>{
+    if(event.target.dataset.cell==='D5'){selectMachine(event.target.value);return;}
+  });
+});
+function selectTab(tab,save=true){if(!tab||tab.getAttribute('aria-disabled')==='true')return;
+  selectedTab=tab.id;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===tab)));
+  document.querySelectorAll('.sheet').forEach(x=>x.hidden=x.id!==tab.getAttribute('aria-controls'));
+  if(save)persistMeasurements();
+}
+document.querySelectorAll('.tabs button').forEach(tab=>tab.addEventListener('click',()=>selectTab(tab)));
+try{
+  const stored=localStorage.getItem(storageKey);
+  if(stored){const bundle=JSON.parse(stored);restoreBundle(bundle);
+    saveStatus.textContent=`Restored locally saved measurements (${new Date(bundle.savedAt).toLocaleString()}).`;
+  }else saveStatus.textContent='Autosave is on; export a backup to move to another file or computer.';
+}catch(_){saveStatus.textContent='Browser autosave unavailable; use Export measurements.';}
+panels.forEach(showPanel);
+selectTab(document.getElementById(selectedTab)||document.getElementById('tab-6'),false);
+document.getElementById('export-measurements').addEventListener('click',()=>{
+  panels.forEach(savePanel);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(savedBundle(),null,2)],{type:'application/json'}));
+  const link=document.createElement('a'),date=new Date();
+  const stamp=`${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}`;
+  link.href=url;link.download=`TG51_Electron_measurements_${stamp}.json`;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+const measurementFile=document.getElementById('measurement-file');
+document.getElementById('import-measurements').addEventListener('click',()=>measurementFile.click());
+measurementFile.addEventListener('change',async()=>{
+  const file=measurementFile.files?.[0];if(!file)return;
+  try{
+    if(file.size>2_000_000)throw new Error('The measurement file is too large.');
+    restoreBundle(JSON.parse(await file.text()));
+    panels.forEach(showPanel);
+    selectTab(document.getElementById(selectedTab)||document.getElementById('tab-6'),false);
+    persistMeasurements();
+  }catch(error){saveStatus.textContent=`Import failed: ${error.message}`;}
+  finally{measurementFile.value='';}
+});
+document.getElementById('clear-measurements').addEventListener('click',()=>{
+  if(!confirm('Clear the saved electron measurements on this browser and restore the starting values?'))return;
+  try{
+    localStorage.removeItem(storageKey);
+    restoreBundle({schema:'rcg-tg51-electron-measurements',version:1,states:initialStates});
+    panels.forEach(showPanel);
+    selectTab(document.getElementById('tab-6'),false);
+    saveStatus.textContent='Saved electron measurements cleared; starting values restored.';
+  }catch(_){saveStatus.textContent='Could not clear browser storage; export a copy before closing.';}
+});
+
+function electronPdfReport(panel) {
+  savePanel(panel);
+  const s = states[activeMachine][panel.dataset.energy];
+  const r = calculate(s, panel.dataset.energy);
+  const v = key => formatted(key, r[key]);
+  const field = key => s[key] || '—';
+  const triplet = key => [0, 1, 2].map(i => s[`${key}-${i}`] || '—').join(' / ');
+  const total = finite(r.DREF_GY) && Number(s.F6) > 0
+    ? (r.DREF_GY * Number(s.F6) * 100).toFixed(2) : '—';
+  const adjustmentMeasured = s.adjustmentEdited && [0,1,2]
+    .every(i => s.manualAdjustment?.[`ADJ-${i}`] === true);
+  return {
+    title: 'Electron TG-51 Reference Dosimetry',
+    subtitle: `${field('B5')} | ${activeMachine} ${r.SERIAL} | Measured ${field('F5')}`,
+    energy: `${panel.dataset.energy} MeV`,
+    source: 'Electron calculator v1.8',
+    sections: [
+      {title: '1. Identification and reference setup', rows: [
+        ['Facility', field('B5'), 'Machine / serial', `${activeMachine} ${r.SERIAL}`],
+        ['Measurement date', field('F5'), 'Physicist', field('B6')],
+        ['Chamber', field('B7'), 'Chamber serial', field('D7')],
+        ['Electrometer', field('F7'), 'Chamber N_D,w', `${field('B8')} Gy/C`],
+        ['Chamber cal. date', field('F8'), 'Electrometer cal. date', field('F18')],
+        ['Applicator / insert', `${field('B9')} / ${field('D9')}`,
+          'SSD / delivered MU', `${field('F9')} cm / ${field('F6')} MU`]
+      ]},
+      {title: '2. Beam quality, environment and corrections', rows: [
+        ['Measured I50', `${field('C13')} cm`, 'R50 / dref', `${v('R50')} / ${v('DREF')} cm`],
+        ['Temperature', `${field('C21')} deg C`, 'Pressure', `${field('C22')} kPa`],
+        ['P_TP', v('PTP'), 'P_elec', v('PELEC')],
+        ['P_leak / P_rp', `${v('PLEAK')} / ${v('PRP')}`, 'Direct kQ', v('KQ')]
+      ]},
+      {title: '3. Ion-chamber readings at dref', rows: [
+        ['+ polarity (nC)', triplet('C34'), '- polarity (nC)', triplet('C35')],
+        ['Reduced V (nC)', triplet('C36'), 'Mraw (nC)', triplet('C37')],
+        ['Mean Mraw', `${v('MRAW')} nC`, 'Corrected M', `${v('MCORR')} nC`],
+        ['P_pol', v('PPOL'), 'P_ion', v('PION')]
+      ]},
+      {title: '4. Dose at calibration', rows: [
+        ['Clinical PDD(dref)', `${v('PDD')} %`, 'Delivered MU', field('F6')],
+        ['Dose at dref', `${v('DREF_GY')} Gy/MU`, `Dose for ${field('F6')} MU`, `${total} cGy at dref`],
+        ['Dose at dmax', `${v('DMAX')} cGy/MU`, 'Expected', `${v('EXPECTED')} cGy/MU`],
+        ['Difference', `${v('DIFF')} %`, 'Dose tolerance', r.DOSE_STATUS],
+        ['Overall review', r.FINAL_STATUS, 'PDD / setup', `${r.checks.PDD} / ${r.checks.SETUP}`]
+      ], banner: {label: 'OVERALL REVIEW', value: r.FINAL_STATUS}},
+      {title: '5. Adjustment and automated checks', rows: [
+        ['Target reading', `${v('TARGET')} nC`, 'Adjustment status', r.ADJ_STATUS],
+        ['New readings (nC)', s.adjustmentEdited ? triplet('ADJ') : 'No measured adjustment',
+          'Adjusted dose', adjustmentMeasured ? `${v('ADJ_DMAX')} cGy/MU` : '—'],
+        ['Adjusted difference', adjustmentMeasured ? `${v('ADJ_DIFF')} %` : '—',
+          'Three measured', adjustmentMeasured ? 'Yes' : 'No'],
+        ['R50 / fit', `${r.checks.R50} / ${r.checks.FIT}`,
+          'P_TP / P_pol', `${r.checks.PTP} / ${r.checks.POL}`],
+        ['P_ion / 2 voltage', `${r.checks.ION} / ${r.checks['TWO VOLTAGE']}`,
+          'Repeats / voltage', `${r.checks.REPEATS} / ${r.checks.VOLT}`]
+      ]}
+    ],
+    notes: [
+      'Overall review includes the automated checks. Any CHECK needs physicist review.',
+      `Generated ${new Date().toLocaleString()} from the selected energy and its current calculator values.`
+    ]
+  };
+}
+document.getElementById('create-pdf-report').addEventListener('click', () => {
+  const tab = document.getElementById(selectedTab);
+  const panel = document.getElementById(tab?.getAttribute('aria-controls'));
+  if (!panel?.dataset.energy) {
+    saveStatus.textContent = 'Select an electron energy to create its PDF report.';
+    return;
+  }
+  if (activeMachine === 'EDGE' && panel.dataset.energy === '16') {
+    saveStatus.textContent = '16 MeV is unavailable on EDGE.';
+    return;
+  }
+  try {
+    const report = electronPdfReport(panel);
+    const stamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+    const date = panel.querySelector('[data-cell="F5"]').value.replace(/-/g, '') || 'Undated';
+    TG51PDF.download(report, `TG51_Electron_${activeMachine}_${panel.dataset.energy}MeV_${date}_${stamp}.pdf`);
+    saveStatus.textContent = `${panel.dataset.energy} MeV PDF report downloaded.`;
+  } catch (error) {
+    saveStatus.textContent = `Could not create PDF report: ${error.message}`;
+  }
+});
+
+</script></body></html>
